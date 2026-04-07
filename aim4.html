@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aim 4 — Built-in Functions | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="aim1.html">Aim 1</a></li><li><a href="aim2.html">Aim 2</a></li><li><a href="aim3.html">Aim 3</a></li><li><a href="aim4.html" class="active">Aim 4</a></li><li><a href="aim5.html">Aim 5</a></li><li><a href="aim6.html">Aim 6</a></li><li><a href="aim7.html">Aim 7</a></li><li><a href="aim8.html">Aim 8</a></li><li><a href="aim9.html">Aim 9</a></li><li><a href="aim10.html">Aim 10</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="aim-header"><div class="aim-number">Experiment 4</div><h2>Oracle Built-in Conversion, String & Date Functions</h2></div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q1</span><span class="q-title">Conversion Functions: TO_CHAR, TO_NUMBER, TO_DATE</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- TO_DATE: Convert string to DATE</span>
+<span class="kw">SELECT</span> <span class="fn">TO_DATE</span>(<span class="str">'01-APR-2024'</span>, <span class="str">'DD-MON-YYYY'</span>) <span class="kw">AS</span> Converted_Date
+<span class="kw">FROM</span> <span class="tbl">DUAL</span>;
+
+<span class="cm">-- TO_CHAR: Display AdmitDate in DD/MM/YYYY format</span>
+<span class="kw">SELECT</span> Sid, Sname,
+       <span class="fn">TO_CHAR</span>(AdmitDate, <span class="str">'DD/MM/YYYY'</span>) <span class="kw">AS</span> <span class="str">"Admit_Date"</span>
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span>;
+
+<span class="cm">-- TO_NUMBER: Convert string to number</span>
+<span class="kw">SELECT</span> <span class="fn">TO_NUMBER</span>(<span class="str">'12345.67'</span>) <span class="kw">AS</span> Converted_Num
+<span class="kw">FROM</span> <span class="tbl">DUAL</span>;
+
+<span class="cm">-- TO_CHAR with number formatting</span>
+<span class="kw">SELECT</span> EmpName,
+       <span class="fn">TO_CHAR</span>(Salary, <span class="str">'₹99,99,999.00'</span>) <span class="kw">AS</span> <span class="str">"Formatted_Salary"</span>
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q2</span><span class="q-title">String Functions: ||, LPAD, RPAD, LTRIM, RTRIM, LOWER, UPPER, INITCAP, LENGTH, SUBSTR, INSTR</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- Concatenation using ||</span>
+<span class="kw">SELECT</span> <span class="str">'Employee: '</span> <span class="op">||</span> EmpName <span class="op">||</span> <span class="str">' earns '</span> <span class="op">||</span> Salary <span class="kw">AS</span> Info
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;
+
+<span class="cm">-- LPAD / RPAD — pad to fixed width</span>
+<span class="kw">SELECT</span> <span class="fn">LPAD</span>(EmpName, <span class="num">20</span>, <span class="str">'*'</span>) <span class="kw">AS</span> Left_Padded,
+       <span class="fn">RPAD</span>(EmpName, <span class="num">20</span>, <span class="str">'-'</span>) <span class="kw">AS</span> Right_Padded
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;
+
+<span class="cm">-- LTRIM / RTRIM</span>
+<span class="kw">SELECT</span> <span class="fn">LTRIM</span>(<span class="str">'   Hello'</span>) <span class="kw">AS</span> LT,
+       <span class="fn">RTRIM</span>(<span class="str">'Hello   '</span>) <span class="kw">AS</span> RT
+<span class="kw">FROM</span> <span class="tbl">DUAL</span>;
+
+<span class="cm">-- LOWER, UPPER, INITCAP</span>
+<span class="kw">SELECT</span> <span class="fn">LOWER</span>(EmpName)   <span class="kw">AS</span> lower_name,
+       <span class="fn">UPPER</span>(EmpName)   <span class="kw">AS</span> UPPER_NAME,
+       <span class="fn">INITCAP</span>(EmpName) <span class="kw">AS</span> Init_Cap
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;
+
+<span class="cm">-- LENGTH, SUBSTR, INSTR</span>
+<span class="kw">SELECT</span> EmpName,
+       <span class="fn">LENGTH</span>(EmpName)          <span class="kw">AS</span> Name_Length,
+       <span class="fn">SUBSTR</span>(EmpName, <span class="num">1</span>, <span class="num">3</span>)    <span class="kw">AS</span> First_3,
+       <span class="fn">INSTR</span>(EmpName, <span class="str">'a'</span>)       <span class="kw">AS</span> Pos_of_a
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q3</span><span class="q-title">First 3/4 characters using SUBSTR; Length using LENGTH</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> EmpName,
+       <span class="fn">SUBSTR</span>(EmpName, <span class="num">1</span>, <span class="num">3</span>) <span class="kw">AS</span> <span class="str">"First_3_Chars"</span>,
+       <span class="fn">SUBSTR</span>(EmpName, <span class="num">1</span>, <span class="num">4</span>) <span class="kw">AS</span> <span class="str">"First_4_Chars"</span>,
+       <span class="fn">LENGTH</span>(EmpName)         <span class="kw">AS</span> <span class="str">"Name_Length"</span>
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q4</span><span class="q-title">Date Functions: SYSDATE, NEXT_DAY, ADD_MONTHS, LAST_DAY, MONTHS_BETWEEN, etc.</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- SYSDATE — current date & time</span>
+<span class="kw">SELECT</span> <span class="fn">SYSDATE</span> <span class="kw">FROM</span> <span class="tbl">DUAL</span>;
+
+<span class="cm">-- NEXT_DAY — next occurrence of a weekday</span>
+<span class="kw">SELECT</span> <span class="fn">NEXT_DAY</span>(<span class="fn">SYSDATE</span>, <span class="str">'FRIDAY'</span>) <span class="kw">AS</span> Next_Friday <span class="kw">FROM</span> <span class="tbl">DUAL</span>;
+
+<span class="cm">-- ADD_MONTHS</span>
+<span class="kw">SELECT</span> <span class="fn">ADD_MONTHS</span>(<span class="fn">SYSDATE</span>, <span class="num">6</span>) <span class="kw">AS</span> After_6_Months <span class="kw">FROM</span> <span class="tbl">DUAL</span>;
+
+<span class="cm">-- LAST_DAY — last day of current month</span>
+<span class="kw">SELECT</span> <span class="fn">LAST_DAY</span>(<span class="fn">SYSDATE</span>) <span class="kw">AS</span> Last_Day_Month <span class="kw">FROM</span> <span class="tbl">DUAL</span>;
+
+<span class="cm">-- MONTHS_BETWEEN</span>
+<span class="kw">SELECT</span> EmpName,
+       <span class="fn">ROUND</span>(<span class="fn">MONTHS_BETWEEN</span>(<span class="fn">SYSDATE</span>, HireDate)) <span class="kw">AS</span> Months_Worked
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;
+
+<span class="cm">-- LEAST / GREATEST</span>
+<span class="kw">SELECT</span> <span class="fn">LEAST</span>(<span class="num">10</span>, <span class="num">20</span>, <span class="num">5</span>)    <span class="kw">AS</span> Min_Val,
+       <span class="fn">GREATEST</span>(<span class="num">10</span>, <span class="num">20</span>, <span class="num">5</span>) <span class="kw">AS</span> Max_Val
+<span class="kw">FROM</span> <span class="tbl">DUAL</span>;
+
+<span class="cm">-- TRUNC and ROUND on dates</span>
+<span class="kw">SELECT</span> <span class="fn">TRUNC</span>(<span class="fn">SYSDATE</span>, <span class="str">'MONTH'</span>) <span class="kw">AS</span> Trunc_Month,
+       <span class="fn">ROUND</span>(<span class="fn">SYSDATE</span>, <span class="str">'MONTH'</span>) <span class="kw">AS</span> Round_Month
+<span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q5</span><span class="q-title">Date 6 months after current date using ADD_MONTHS</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">SYSDATE</span> <span class="kw">AS</span> <span class="str">"Today"</span>,
+       <span class="fn">ADD_MONTHS</span>(<span class="fn">SYSDATE</span>, <span class="num">6</span>) <span class="kw">AS</span> <span class="str">"After_6_Months"</span>
+<span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q6</span><span class="q-title">Convert string '15-03-2024' to DATE using TO_DATE</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">TO_DATE</span>(<span class="str">'15-03-2024'</span>, <span class="str">'DD-MM-YYYY'</span>) <span class="kw">AS</span> Converted_Date
+<span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre>
+<div class="output-box">CONVERTED_DATE
+--------------
+15-MAR-2024</div></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

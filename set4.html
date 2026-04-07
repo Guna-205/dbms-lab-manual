@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Set 4 — Hospital Management | DBMS Lab Exam</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="set1.html">Set 1</a></li><li><a href="set2.html">Set 2</a></li><li><a href="set3.html">Set 3</a></li><li><a href="set4.html" class="active">Set 4</a></li><li><a href="set5.html">Set 5</a></li><li><a href="set6.html">Set 6</a></li><li><a href="set7.html">Set 7</a></li><li><a href="csm-b.html">CSM-B</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="set-header"><h2>Set 4 — Hospital Management</h2><p>PATIENT + DOCTOR + TREATMENT Schema</p></div>
+
+<pre><code><span class="kw">CREATE TABLE</span> <span class="tbl">DOCTOR</span>(Did <span class="fn">NUMBER</span>(<span class="num">3</span>) <span class="kw">PRIMARY KEY</span>, Dname <span class="fn">VARCHAR2</span>(<span class="num">30</span>), Specialization <span class="fn">VARCHAR2</span>(<span class="num">30</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">PATIENT</span>(Pid <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>, Pname <span class="fn">VARCHAR2</span>(<span class="num">30</span>), Age <span class="fn">NUMBER</span>(<span class="num">3</span>), AdmitDate <span class="fn">DATE</span>, Did <span class="fn">NUMBER</span>(<span class="num">3</span>) <span class="kw">REFERENCES</span> <span class="tbl">DOCTOR</span>(Did));
+<span class="kw">CREATE TABLE</span> <span class="tbl">TREATMENT</span>(Tid <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>, Pid <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">REFERENCES</span> <span class="tbl">PATIENT</span>(Pid), Did <span class="fn">NUMBER</span>(<span class="num">3</span>) <span class="kw">REFERENCES</span> <span class="tbl">DOCTOR</span>(Did), Fees <span class="fn">NUMBER</span>(<span class="num">8</span>,<span class="num">2</span>));
+
+<span class="kw">INSERT INTO</span> <span class="tbl">DOCTOR</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'Dr. Sharma'</span>,<span class="str">'Cardiology'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">DOCTOR</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'Dr. Patel'</span>,<span class="str">'Orthopedics'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">DOCTOR</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'Dr. Reddy'</span>,<span class="str">'Neurology'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">PATIENT</span> <span class="kw">VALUES</span>(<span class="num">101</span>,<span class="str">'Ravi'</span>,<span class="num">45</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-MAR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="num">1</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">PATIENT</span> <span class="kw">VALUES</span>(<span class="num">102</span>,<span class="str">'Sita'</span>,<span class="num">30</span>,<span class="fn">TO_DATE</span>(<span class="str">'15-FEB-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="num">1</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">PATIENT</span> <span class="kw">VALUES</span>(<span class="num">103</span>,<span class="str">'Kiran'</span>,<span class="num">55</span>,<span class="fn">TO_DATE</span>(<span class="str">'20-JAN-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="num">2</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">PATIENT</span> <span class="kw">VALUES</span>(<span class="num">104</span>,<span class="str">'Meena'</span>,<span class="num">28</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-APR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="kw">NULL</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">TREATMENT</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="num">101</span>,<span class="num">1</span>,<span class="num">5000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">TREATMENT</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="num">102</span>,<span class="num">1</span>,<span class="num">8000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">TREATMENT</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="num">103</span>,<span class="num">2</span>,<span class="num">12000</span>);
+<span class="kw">COMMIT</span>;</code></pre>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">a</span><span class="q-title">Fees > ANY treatment fee</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> p.Pname, t.Fees <span class="kw">FROM</span> <span class="tbl">PATIENT</span> p <span class="kw">JOIN</span> <span class="tbl">TREATMENT</span> t <span class="kw">ON</span> p.Pid<span class="op">=</span>t.Pid
+<span class="kw">WHERE</span> t.Fees <span class="op">></span> <span class="kw">ANY</span> (<span class="kw">SELECT</span> Fees <span class="kw">FROM</span> <span class="tbl">TREATMENT</span>);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">b</span><span class="q-title">Fees > ALL treatment fees</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> p.Pname, t.Fees <span class="kw">FROM</span> <span class="tbl">PATIENT</span> p <span class="kw">JOIN</span> <span class="tbl">TREATMENT</span> t <span class="kw">ON</span> p.Pid<span class="op">=</span>t.Pid
+<span class="kw">WHERE</span> t.Fees <span class="op">></span> <span class="kw">ALL</span> (<span class="kw">SELECT</span> Fees <span class="kw">FROM</span> <span class="tbl">TREATMENT</span> <span class="kw">WHERE</span> Pid<span class="op">!=</span>t.Pid);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">c</span><span class="q-title">Doctor-wise COUNT of patients</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> d.Dname, <span class="fn">COUNT</span>(t.Pid) <span class="kw">AS</span> Patient_Count
+<span class="kw">FROM</span> <span class="tbl">DOCTOR</span> d <span class="kw">LEFT JOIN</span> <span class="tbl">TREATMENT</span> t <span class="kw">ON</span> d.Did<span class="op">=</span>t.Did
+<span class="kw">GROUP BY</span> d.Dname;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">d</span><span class="q-title">Doctors treating > 1 patient</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> d.Dname, <span class="fn">COUNT</span>(t.Pid) <span class="kw">AS</span> Cnt
+<span class="kw">FROM</span> <span class="tbl">DOCTOR</span> d <span class="kw">JOIN</span> <span class="tbl">TREATMENT</span> t <span class="kw">ON</span> d.Did<span class="op">=</span>t.Did
+<span class="kw">GROUP BY</span> d.Dname <span class="kw">HAVING</span> <span class="fn">COUNT</span>(t.Pid)<span class="op">></span><span class="num">1</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">e</span><span class="q-title">AdmitDate in DD/MM/YYYY format</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> Pname, <span class="fn">TO_CHAR</span>(AdmitDate, <span class="str">'DD/MM/YYYY'</span>) <span class="kw">AS</span> Admit <span class="kw">FROM</span> <span class="tbl">PATIENT</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">f</span><span class="q-title">Convert '01-APR-2024' to DATE</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">TO_DATE</span>(<span class="str">'01-APR-2024'</span>, <span class="str">'DD-MON-YYYY'</span>) <span class="kw">AS</span> Conv <span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">g</span><span class="q-title">FULL OUTER JOIN — Patient, Doctor, Fees</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> p.Pname, d.Dname, t.Fees
+<span class="kw">FROM</span> <span class="tbl">PATIENT</span> p
+<span class="kw">FULL OUTER JOIN</span> <span class="tbl">TREATMENT</span> t <span class="kw">ON</span> p.Pid<span class="op">=</span>t.Pid
+<span class="kw">FULL OUTER JOIN</span> <span class="tbl">DOCTOR</span> d <span class="kw">ON</span> t.Did<span class="op">=</span>d.Did;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">PL</span><span class="q-title">PL/SQL — Treatment fees by Pid</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+<span class="kw">DECLARE</span>
+    v_pid <span class="fn">NUMBER</span> := <span class="op">&</span>patient_id;  v_fees <span class="fn">NUMBER</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> Fees <span class="kw">INTO</span> v_fees <span class="kw">FROM</span> <span class="tbl">TREATMENT</span> <span class="kw">WHERE</span> Pid<span class="op">=</span>v_pid;
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Treatment Fees: ₹'</span><span class="op">||</span>v_fees);
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'No treatment record found!'</span>);
+    <span class="kw">WHEN OTHERS THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Error: '</span><span class="op">||</span><span class="fn">SQLERRM</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

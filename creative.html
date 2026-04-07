@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Creative Programming Test | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="set1.html">Set 1</a></li><li><a href="set2.html">Set 2</a></li><li><a href="set3.html">Set 3</a></li><li><a href="set4.html">Set 4</a></li><li><a href="set5.html">Set 5</a></li><li><a href="set6.html">Set 6</a></li><li><a href="set7.html">Set 7</a></li><li><a href="csm-b.html">CSM-B</a></li><li><a href="creative.html" class="active">Creative</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="set-header"><h2>Advanced SQL Creative Programming</h2><p>Practical Test — 5 Questions</p></div>
+
+<!-- Q1 is same as Set 3, link it -->
+<div class="note">📌 <strong>Question 1</strong> (Smart Attendance) is identical to <a href="set3.html" style="color:var(--accent-blue)">Set 3</a>. See that page for full solution.</div>
+
+<div class="divider"></div>
+
+<!-- Q2 Rank & Performance -->
+<div class="aim-header g2"><div class="aim-number">Question 2</div><h2>Rank & Performance Analysis using Subqueries</h2></div>
+<pre><code><span class="kw">CREATE TABLE</span> <span class="tbl">STUDENT</span>(sid <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>, name <span class="fn">VARCHAR2</span>(<span class="num">30</span>), dept <span class="fn">VARCHAR2</span>(<span class="num">10</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">COURSE</span>(cid <span class="fn">VARCHAR2</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, cname <span class="fn">VARCHAR2</span>(<span class="num">30</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">EXAM</span>(sid <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">REFERENCES</span> <span class="tbl">STUDENT</span>(sid), cid <span class="fn">VARCHAR2</span>(<span class="num">10</span>) <span class="kw">REFERENCES</span> <span class="tbl">COURSE</span>(cid), marks <span class="fn">NUMBER</span>(<span class="num">3</span>), <span class="kw">PRIMARY KEY</span>(sid,cid));
+
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'Arun'</span>,<span class="str">'CSE'</span>); <span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'Bhanu'</span>,<span class="str">'CSE'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'Chitra'</span>,<span class="str">'ECE'</span>); <span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'Deepa'</span>,<span class="str">'CSE'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">5</span>,<span class="str">'Esha'</span>,<span class="str">'ECE'</span>); <span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">6</span>,<span class="str">'Farhan'</span>,<span class="str">'CSE'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">COURSE</span> <span class="kw">VALUES</span>(<span class="str">'C1'</span>,<span class="str">'DBMS'</span>); <span class="kw">INSERT INTO</span> <span class="tbl">COURSE</span> <span class="kw">VALUES</span>(<span class="str">'C2'</span>,<span class="str">'OS'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'C1'</span>,<span class="num">85</span>); <span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'C2'</span>,<span class="num">78</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'C1'</span>,<span class="num">92</span>); <span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'C1'</span>,<span class="num">75</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'C2'</span>,<span class="num">88</span>); <span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'C1'</span>,<span class="num">60</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">5</span>,<span class="str">'C1'</span>,<span class="num">95</span>); <span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">5</span>,<span class="str">'C2'</span>,<span class="num">30</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">6</span>,<span class="str">'C1'</span>,<span class="num">70</span>); <span class="kw">INSERT INTO</span> <span class="tbl">EXAM</span> <span class="kw">VALUES</span>(<span class="num">6</span>,<span class="str">'C2'</span>,<span class="num">65</span>);
+<span class="kw">COMMIT</span>;</code></pre>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">a</span><span class="q-title">Scored more than ALL CSE students in a course</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> s.name, e.cid, e.marks
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span> s <span class="kw">JOIN</span> <span class="tbl">EXAM</span> e <span class="kw">ON</span> s.sid<span class="op">=</span>e.sid
+<span class="kw">WHERE</span> e.marks <span class="op">></span> <span class="kw">ALL</span> (
+    <span class="kw">SELECT</span> e2.marks <span class="kw">FROM</span> <span class="tbl">EXAM</span> e2
+    <span class="kw">JOIN</span> <span class="tbl">STUDENT</span> s2 <span class="kw">ON</span> e2.sid<span class="op">=</span>s2.sid
+    <span class="kw">WHERE</span> s2.dept<span class="op">=</span><span class="str">'CSE'</span> <span class="kw">AND</span> e2.cid<span class="op">=</span>e.cid);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">b</span><span class="q-title">Scored more than ANY ECE student</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT DISTINCT</span> s.name, e.marks
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span> s <span class="kw">JOIN</span> <span class="tbl">EXAM</span> e <span class="kw">ON</span> s.sid<span class="op">=</span>e.sid
+<span class="kw">WHERE</span> e.marks <span class="op">></span> <span class="kw">ANY</span> (
+    <span class="kw">SELECT</span> e2.marks <span class="kw">FROM</span> <span class="tbl">EXAM</span> e2
+    <span class="kw">JOIN</span> <span class="tbl">STUDENT</span> s2 <span class="kw">ON</span> e2.sid<span class="op">=</span>s2.sid <span class="kw">WHERE</span> s2.dept<span class="op">=</span><span class="str">'ECE'</span>);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">c</span><span class="q-title">Attempted all courses in their department</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- Students who attempted ALL available courses</span>
+<span class="kw">SELECT</span> s.name <span class="kw">FROM</span> <span class="tbl">STUDENT</span> s
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> c.cid <span class="kw">FROM</span> <span class="tbl">COURSE</span> c
+    <span class="kw">WHERE NOT EXISTS</span> (
+        <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">EXAM</span> e
+        <span class="kw">WHERE</span> e.sid<span class="op">=</span>s.sid <span class="kw">AND</span> e.cid<span class="op">=</span>c.cid
+    )
+);</code></pre>
+<div class="note">💡 This is the <strong>division</strong> operation in relational algebra — "for all" logic using double NOT EXISTS.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">d</span><span class="q-title">Never failed (marks ≥ 35 in every exam)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> s.name <span class="kw">FROM</span> <span class="tbl">STUDENT</span> s
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">EXAM</span> e
+    <span class="kw">WHERE</span> e.sid<span class="op">=</span>s.sid <span class="kw">AND</span> e.marks<span class="op"><</span><span class="num">35</span>
+)
+<span class="kw">AND EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">EXAM</span> e <span class="kw">WHERE</span> e.sid<span class="op">=</span>s.sid);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">e</span><span class="q-title">4th rank student in each department</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> dept, name, total_marks <span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> s.dept, s.name,
+           <span class="fn">SUM</span>(e.marks) <span class="kw">AS</span> total_marks,
+           <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> s.dept <span class="kw">ORDER BY</span> <span class="fn">SUM</span>(e.marks) <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
+    <span class="kw">FROM</span> <span class="tbl">STUDENT</span> s <span class="kw">JOIN</span> <span class="tbl">EXAM</span> e <span class="kw">ON</span> s.sid<span class="op">=</span>e.sid
+    <span class="kw">GROUP BY</span> s.dept, s.name
+) <span class="kw">WHERE</span> rnk<span class="op">=</span><span class="num">4</span>;</code></pre></div></div>
+
+<div class="divider"></div>
+
+<!-- Q3 Placement — same as Set 7 -->
+<div class="note">📌 <strong>Question 3</strong> (Placement Eligibility) is identical to <a href="set7.html" style="color:var(--accent-blue)">Set 7</a>. See that page for full solution.</div>
+
+<div class="divider"></div>
+
+<!-- Q4 Department Dashboard -->
+<div class="aim-header g3"><div class="aim-number">Question 4</div><h2>Department Performance Dashboard using Joins</h2></div>
+<pre><code><span class="kw">CREATE TABLE</span> <span class="tbl">DEPT</span>(dept_id <span class="fn">NUMBER</span>(<span class="num">3</span>) <span class="kw">PRIMARY KEY</span>, dept_name <span class="fn">VARCHAR2</span>(<span class="num">20</span>));
+<span class="cm">-- STUDENT, EXAM, COURSE tables reused from Q2</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">DEPT</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'CSE'</span>); <span class="kw">INSERT INTO</span> <span class="tbl">DEPT</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'ECE'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">DEPT</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'IT'</span>); <span class="kw">COMMIT</span>;</code></pre>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">a</span><span class="q-title">Department-wise student count & average marks</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> s.dept,
+       <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.sid) <span class="kw">AS</span> student_count,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(e.marks),<span class="num">2</span>) <span class="kw">AS</span> avg_marks
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span> s <span class="kw">JOIN</span> <span class="tbl">EXAM</span> e <span class="kw">ON</span> s.sid<span class="op">=</span>e.sid
+<span class="kw">GROUP BY</span> s.dept;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">b</span><span class="q-title">Top 3 students in each department</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> dept, name, total <span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> s.dept, s.name, <span class="fn">SUM</span>(e.marks) <span class="kw">AS</span> total,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> s.dept <span class="kw">ORDER BY</span> <span class="fn">SUM</span>(e.marks) <span class="kw">DESC</span>) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span> <span class="tbl">STUDENT</span> s <span class="kw">JOIN</span> <span class="tbl">EXAM</span> e <span class="kw">ON</span> s.sid<span class="op">=</span>e.sid
+    <span class="kw">GROUP BY</span> s.dept, s.name
+) <span class="kw">WHERE</span> rn<span class="op"><=</span><span class="num">3</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">c</span><span class="q-title">Course with highest failure rate per department</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> dept, cid, fail_rate <span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> s.dept, e.cid,
+           <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> e.marks<span class="op"><</span><span class="num">35</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)<span class="op">*</span><span class="num">100.0</span><span class="op">/</span><span class="fn">COUNT</span>(<span class="op">*</span>),<span class="num">2</span>) <span class="kw">AS</span> fail_rate,
+           <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>(<span class="kw">PARTITION BY</span> s.dept <span class="kw">ORDER BY</span>
+               <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> e.marks<span class="op"><</span><span class="num">35</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)<span class="op">*</span><span class="num">100.0</span><span class="op">/</span><span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">DESC</span>) <span class="kw">AS</span> rn
+    <span class="kw">FROM</span> <span class="tbl">STUDENT</span> s <span class="kw">JOIN</span> <span class="tbl">EXAM</span> e <span class="kw">ON</span> s.sid<span class="op">=</span>e.sid
+    <span class="kw">GROUP BY</span> s.dept, e.cid
+) <span class="kw">WHERE</span> rn<span class="op">=</span><span class="num">1</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">d</span><span class="q-title">All departments even without exams (LEFT JOIN)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> d.dept_name, <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> e.sid) <span class="kw">AS</span> exam_takers
+<span class="kw">FROM</span> <span class="tbl">DEPT</span> d
+<span class="kw">LEFT JOIN</span> <span class="tbl">STUDENT</span> s <span class="kw">ON</span> d.dept_name<span class="op">=</span>s.dept
+<span class="kw">LEFT JOIN</span> <span class="tbl">EXAM</span> e <span class="kw">ON</span> s.sid<span class="op">=</span>e.sid
+<span class="kw">GROUP BY</span> d.dept_name;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">e</span><span class="q-title">VIEW — Department performance</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">CREATE OR REPLACE VIEW</span> <span class="tbl">dept_performance</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> s.dept,
+       <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.sid) <span class="kw">AS</span> students,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(e.marks),<span class="num">2</span>) <span class="kw">AS</span> avg_marks,
+       <span class="fn">MAX</span>(e.marks) <span class="kw">AS</span> top_score,
+       <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> e.marks<span class="op"><</span><span class="num">35</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)<span class="op">*</span><span class="num">100.0</span><span class="op">/</span><span class="fn">COUNT</span>(<span class="op">*</span>),<span class="num">2</span>) <span class="kw">AS</span> fail_pct
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span> s <span class="kw">JOIN</span> <span class="tbl">EXAM</span> e <span class="kw">ON</span> s.sid<span class="op">=</span>e.sid
+<span class="kw">GROUP BY</span> s.dept;
+
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tbl">dept_performance</span>;</code></pre></div></div>
+
+<div class="divider"></div>
+
+<!-- Q5 Bank Transactions -->
+<div class="aim-header"><div class="aim-number">Question 5</div><h2>Bank Transaction Statement using Functions</h2></div>
+<pre><code><span class="kw">CREATE TABLE</span> <span class="tbl">ACCOUNT</span>(acc_no <span class="fn">NUMBER</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>, sid <span class="fn">NUMBER</span>(<span class="num">4</span>), open_date <span class="fn">DATE</span>, balance <span class="fn">NUMBER</span>(<span class="num">10</span>,<span class="num">2</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">TXN</span>(txn_id <span class="fn">NUMBER</span>(<span class="num">6</span>) <span class="kw">PRIMARY KEY</span>, acc_no <span class="fn">NUMBER</span>(<span class="num">10</span>) <span class="kw">REFERENCES</span> <span class="tbl">ACCOUNT</span>(acc_no), txn_date <span class="fn">DATE</span>, txn_type <span class="fn">VARCHAR2</span>(<span class="num">10</span>) <span class="kw">CHECK</span>(txn_type <span class="kw">IN</span>(<span class="str">'CREDIT'</span>,<span class="str">'DEBIT'</span>)), amount <span class="fn">NUMBER</span>(<span class="num">8</span>,<span class="num">2</span>));
+
+<span class="kw">INSERT INTO</span> <span class="tbl">ACCOUNT</span> <span class="kw">VALUES</span>(<span class="num">1001</span>,<span class="num">1</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JAN-2025'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="num">50000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ACCOUNT</span> <span class="kw">VALUES</span>(<span class="num">1002</span>,<span class="num">2</span>,<span class="fn">TO_DATE</span>(<span class="str">'15-MAR-2025'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="num">30000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">TXN</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="num">1001</span>,<span class="fn">TO_DATE</span>(<span class="str">'15-MAR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'CREDIT'</span>,<span class="num">5000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">TXN</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="num">1001</span>,<span class="fn">TO_DATE</span>(<span class="str">'29-MAR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'DEBIT'</span>,<span class="num">2000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">TXN</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="num">1001</span>,<span class="fn">TO_DATE</span>(<span class="str">'31-MAR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'CREDIT'</span>,<span class="num">10000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">TXN</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="num">1002</span>,<span class="fn">TO_DATE</span>(<span class="str">'22-MAR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'DEBIT'</span>,<span class="num">1500</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">TXN</span> <span class="kw">VALUES</span>(<span class="num">5</span>,<span class="num">1002</span>,<span class="fn">TO_DATE</span>(<span class="str">'05-APR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'CREDIT'</span>,<span class="num">8000</span>);
+<span class="kw">COMMIT</span>;</code></pre>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge">a</span><span class="q-title">Mini statement with formatted columns</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">LPAD</span>(a.acc_no,<span class="num">10</span>,<span class="str">'0'</span>) <span class="kw">AS</span> ACCNO,
+       s.name <span class="kw">AS</span> NAME,
+       <span class="fn">TO_CHAR</span>(t.txn_date,<span class="str">'DD-MON-YYYY'</span>) <span class="kw">AS</span> TXN_DATE,
+       <span class="fn">RPAD</span>(t.txn_type,<span class="num">8</span>) <span class="kw">AS</span> TYPE,
+       <span class="fn">RTRIM</span>(<span class="fn">TO_CHAR</span>(t.amount,<span class="str">'99,999.00'</span>)) <span class="kw">AS</span> AMOUNT
+<span class="kw">FROM</span> <span class="tbl">TXN</span> t
+<span class="kw">JOIN</span> <span class="tbl">ACCOUNT</span> a <span class="kw">ON</span> t.acc_no<span class="op">=</span>a.acc_no
+<span class="kw">JOIN</span> <span class="tbl">STUDENT</span> s <span class="kw">ON</span> a.sid<span class="op">=</span>s.sid
+<span class="kw">ORDER BY</span> t.txn_date;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">b</span><span class="q-title">Format date as DD-MON-YYYY</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> txn_id, <span class="fn">TO_CHAR</span>(txn_date, <span class="str">'DD-MON-YYYY'</span>) <span class="kw">AS</span> Formatted
+<span class="kw">FROM</span> <span class="tbl">TXN</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">c</span><span class="q-title">Transactions on weekends</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> txn_id, txn_date, txn_type, amount
+<span class="kw">FROM</span> <span class="tbl">TXN</span>
+<span class="kw">WHERE</span> <span class="fn">TO_CHAR</span>(txn_date, <span class="str">'DY'</span>) <span class="kw">IN</span> (<span class="str">'SAT'</span>, <span class="str">'SUN'</span>);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">d</span><span class="q-title">Transactions on last day of month</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> txn_id, txn_date, amount
+<span class="kw">FROM</span> <span class="tbl">TXN</span>
+<span class="kw">WHERE</span> txn_date <span class="op">=</span> <span class="fn">LAST_DAY</span>(txn_date);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">e</span><span class="q-title">VIEW — Last 30 days transactions</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">CREATE OR REPLACE VIEW</span> <span class="tbl">recent_txn_view</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> a.acc_no, s.name,
+       <span class="fn">TO_CHAR</span>(t.txn_date,<span class="str">'DD-MON-YYYY'</span>) <span class="kw">AS</span> txn_date,
+       t.txn_type, t.amount
+<span class="kw">FROM</span> <span class="tbl">TXN</span> t
+<span class="kw">JOIN</span> <span class="tbl">ACCOUNT</span> a <span class="kw">ON</span> t.acc_no<span class="op">=</span>a.acc_no
+<span class="kw">JOIN</span> <span class="tbl">STUDENT</span> s <span class="kw">ON</span> a.sid<span class="op">=</span>s.sid
+<span class="kw">WHERE</span> t.txn_date <span class="op">>=</span> <span class="fn">SYSDATE</span> <span class="op">-</span> <span class="num">30</span>;
+
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tbl">recent_txn_view</span>;</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

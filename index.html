@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Lab Manual — Complete Solutions</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .hero {
+      text-align: center;
+      padding: 6rem 1.5rem 3rem;
+      position: relative
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: -.04em;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: .5rem
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 600px;
+      margin: 0 auto
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      padding: 1rem 0 4rem
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all .3s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gradient-1);
+      opacity: 0;
+      transition: opacity .3s
+    }
+
+    .card:hover {
+      border-color: rgba(79, 143, 247, .3);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .3)
+    }
+
+    .card:hover::before {
+      opacity: 1
+    }
+
+    .card:nth-child(3n+2)::before {
+      background: var(--gradient-2)
+    }
+
+    .card:nth-child(3n)::before {
+      background: var(--gradient-3)
+    }
+
+    .card-num {
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--accent-blue);
+      margin-bottom: .5rem
+    }
+
+    .card:nth-child(3n+2) .card-num {
+      color: var(--accent-green)
+    }
+
+    .card:nth-child(3n) .card-num {
+      color: var(--accent-orange)
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: .4rem;
+      letter-spacing: -.01em
+    }
+
+    .card p {
+      font-size: .82rem;
+      color: var(--text-muted);
+      line-height: 1.5
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-top: .75rem
+    }
+
+    .card-tag {
+      font-size: .65rem;
+      font-weight: 600;
+      padding: .2rem .5rem;
+      border-radius: 5px;
+      background: rgba(79, 143, 247, .1);
+      color: var(--accent-blue)
+    }
+
+    .exam-section {
+      margin: 2rem 0;
+      text-align: center
+    }
+
+    .exam-section h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: var(--gradient-3);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: .5rem
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container" style="max-width:1000px">
+    <div class="hero">
+      <h1>DBMS Lab Manual</h1>
+      <p>Complete SQL & PL/SQL Solutions — G. Pulla Reddy Engineering College, IV Semester CSM-B</p>
+    </div>
+
+    <h2
+      style="font-size:1rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1rem">
+      📘 Core Lab Experiments</h2>
+    <div class="grid">
+      <a href="aim1.html" class="card">
+        <div class="card-num">Experiment 1</div>
+        <h3>DDL & DML Basics</h3>
+        <p>CREATE, ALTER, DROP tables. INSERT, SELECT with constraints: PK, NOT NULL, UNIQUE, CHECK, FK, DEFAULT.</p>
+        <div class="card-tags"><span class="card-tag">DDL</span><span class="card-tag">DML</span><span
+            class="card-tag">Constraints</span></div>
+      </a>
+      <a href="aim2.html" class="card">
+        <div class="card-num">Experiment 2</div>
+        <h3>Advanced SELECT & Subqueries</h3>
+        <p>Subqueries with ANY, ALL, IN, EXISTS, NOT EXISTS. Set operators: UNION, INTERSECT.</p>
+        <div class="card-tags"><span class="card-tag">Subqueries</span><span class="card-tag">Set Ops</span></div>
+      </a>
+      <a href="aim3.html" class="card">
+        <div class="card-num">Experiment 3</div>
+        <h3>Aggregates, GROUP BY & Views</h3>
+        <p>COUNT, AVG, MAX, MIN, SUM with GROUP BY/HAVING. CREATE/DROP VIEW.</p>
+        <div class="card-tags"><span class="card-tag">Aggregates</span><span class="card-tag">Views</span></div>
+      </a>
+      <a href="aim4.html" class="card">
+        <div class="card-num">Experiment 4</div>
+        <h3>Built-in Functions</h3>
+        <p>TO_CHAR, TO_DATE, TO_NUMBER. String: SUBSTR, LENGTH, UPPER, LPAD. Date: SYSDATE, ADD_MONTHS, LAST_DAY.</p>
+        <div class="card-tags"><span class="card-tag">String</span><span class="card-tag">Date</span><span
+            class="card-tag">Conversion</span></div>
+      </a>
+      <a href="aim5.html" class="card">
+        <div class="card-num">Experiment 5</div>
+        <h3>SQL JOINs</h3>
+        <p>INNER, LEFT OUTER, RIGHT OUTER, FULL OUTER JOIN across multiple schemas.</p>
+        <div class="card-tags"><span class="card-tag">INNER</span><span class="card-tag">LEFT</span><span
+            class="card-tag">RIGHT</span><span class="card-tag">FULL</span></div>
+      </a>
+      <a href="aim6.html" class="card">
+        <div class="card-num">Experiment 6</div>
+        <h3>PL/SQL Basics & Transactions</h3>
+        <p>DECLARE, BEGIN, EXCEPTION. SAVEPOINT, ROLLBACK, COMMIT. Exception handling.</p>
+        <div class="card-tags"><span class="card-tag">PL/SQL</span><span class="card-tag">Transactions</span></div>
+      </a>
+      <a href="aim7.html" class="card">
+        <div class="card-num">Experiment 7</div>
+        <h3>PL/SQL Control Structures</h3>
+        <p>Armstrong, Factorial, Fibonacci, Reverse. IF/ELSIF, FOR, WHILE loops. CASE expression.</p>
+        <div class="card-tags"><span class="card-tag">Loops</span><span class="card-tag">Conditionals</span></div>
+      </a>
+      <a href="aim8.html" class="card">
+        <div class="card-num">Experiment 8</div>
+        <h3>Procedures & Functions</h3>
+        <p>Named procedures, functions. Triangle pattern, factorial, GCD, employee details.</p>
+        <div class="card-tags"><span class="card-tag">Procedures</span><span class="card-tag">Functions</span></div>
+      </a>
+      <a href="aim9.html" class="card">
+        <div class="card-num">Experiment 9</div>
+        <h3>Cursors</h3>
+        <p>Implicit & Explicit cursors. OPEN, FETCH, CLOSE. Cursor FOR loop. %NOTFOUND.</p>
+        <div class="card-tags"><span class="card-tag">Implicit</span><span class="card-tag">Explicit</span></div>
+      </a>
+      <a href="aim10.html" class="card">
+        <div class="card-num">Experiment 10</div>
+        <h3>Triggers</h3>
+        <p>BEFORE/AFTER triggers. :NEW, :OLD pseudo-records. Audit table logging.</p>
+        <div class="card-tags"><span class="card-tag">Triggers</span><span class="card-tag">Audit</span></div>
+      </a>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="exam-section">
+      <h2>📝 Internal Lab Exam</h2>
+      <p style="color:var(--text-muted);font-size:.88rem">7 Question Sets + CSM-B Exam + Creative Programming Test</p>
+    </div>
+    <div class="grid">
+      <a href="set1.html" class="card">
+        <div class="card-num">Set 1</div>
+        <h3>Employee Database</h3>
+        <p>DEPARTMENT + EMPLOYEE schema. Subqueries, GROUP BY, SUBSTR, INNER JOIN, PL/SQL.</p>
+      </a>
+      <a href="set2.html" class="card">
+        <div class="card-num">Set 2</div>
+        <h3>Student Course Database</h3>
+        <p>STUDENT + COURSE + ENROLLMENT. EXISTS, GROUP BY, TO_CHAR, LEFT JOIN, PL/SQL.</p>
+      </a>
+      <a href="set3.html" class="card">
+        <div class="card-num">Set 3</div>
+        <h3>Smart Attendance System</h3>
+        <p>Attendance-based internal marks automation. CHECK constraints, VIEWs.</p>
+      </a>
+      <a href="set4.html" class="card">
+        <div class="card-num">Set 4</div>
+        <h3>Hospital Management</h3>
+        <p>PATIENT + DOCTOR + TREATMENT. ANY/ALL, GROUP BY, TO_CHAR, FULL OUTER JOIN.</p>
+      </a>
+      <a href="set5.html" class="card">
+        <div class="card-num">Set 5</div>
+        <h3>Project Management</h3>
+        <p>EMPLOYEE + PROJECT + WORKS_ON. EXISTS, GROUP BY, UPPER, LEFT JOIN.</p>
+      </a>
+      <a href="set6.html" class="card">
+        <div class="card-num">Set 6</div>
+        <h3>Library Database</h3>
+        <p>BOOK + MEMBER + ISSUE. IN, SUBSTR, ADD_MONTHS, RIGHT JOIN, PL/SQL.</p>
+      </a>
+      <a href="set7.html" class="card">
+        <div class="card-num">Set 7</div>
+        <h3>Placement Eligibility</h3>
+        <p>Set Operators: UNION, INTERSECT, MINUS. CGPA, Skills, Certifications.</p>
+      </a>
+      <a href="csm-b.html" class="card">
+        <div class="card-num">CSM-B Exam</div>
+        <h3>Internal Exam Paper</h3>
+        <p>5 complete questions: Library, Shopping, Employee, Hospital, University.</p>
+      </a>
+      <a href="creative.html" class="card">
+        <div class="card-num">Creative Test</div>
+        <h3>Advanced Programming</h3>
+        <p>Attendance, Rank Analysis, Placement, Dashboard, Bank Transactions.</p>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.card').forEach(c => {
+      c.addEventListener('mouseenter', () => c.style.transform = 'translateY(-4px)');
+      c.addEventListener('mouseleave', () => c.style.transform = '');
+    });
+  </script>
+</body>
+
+</html>

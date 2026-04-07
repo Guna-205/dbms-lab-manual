@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aim 6 — PL/SQL Basics & Transactions | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="aim1.html">Aim 1</a></li><li><a href="aim2.html">Aim 2</a></li><li><a href="aim3.html">Aim 3</a></li><li><a href="aim4.html">Aim 4</a></li><li><a href="aim5.html">Aim 5</a></li><li><a href="aim6.html" class="active">Aim 6</a></li><li><a href="aim7.html">Aim 7</a></li><li><a href="aim8.html">Aim 8</a></li><li><a href="aim9.html">Aim 9</a></li><li><a href="aim10.html">Aim 10</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="aim-header g3"><div class="aim-number">Experiment 6</div><h2>PL/SQL Programs with DECLARE, BEGIN, EXCEPTION & Transaction Control</h2></div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q1</span><span class="q-title">Print First Class students (≥60%); raise exception if no records</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    <span class="kw">CURSOR</span> c_stud <span class="kw">IS</span>
+        <span class="kw">SELECT</span> Sname, Marks <span class="kw">FROM</span> <span class="tbl">STUDENT</span>
+        <span class="kw">WHERE</span> Marks <span class="op">>=</span> <span class="num">60</span>;
+    v_name  <span class="tbl">STUDENT</span>.Sname<span class="op">%TYPE</span>;
+    v_marks <span class="tbl">STUDENT</span>.Marks<span class="op">%TYPE</span>;
+    v_found <span class="fn">BOOLEAN</span> := <span class="kw">FALSE</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">OPEN</span> c_stud;
+    <span class="kw">LOOP</span>
+        <span class="kw">FETCH</span> c_stud <span class="kw">INTO</span> v_name, v_marks;
+        <span class="kw">EXIT WHEN</span> c_stud<span class="op">%NOTFOUND</span>;
+        v_found := <span class="kw">TRUE</span>;
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'First Class: '</span> <span class="op">||</span> v_name
+            <span class="op">||</span> <span class="str">' — Marks: '</span> <span class="op">||</span> v_marks);
+    <span class="kw">END LOOP</span>;
+    <span class="kw">CLOSE</span> c_stud;
+
+    <span class="kw">IF NOT</span> v_found <span class="kw">THEN</span>
+        <span class="kw">RAISE</span> <span class="fn">NO_DATA_FOUND</span>;
+    <span class="kw">END IF</span>;
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'No students found with First Class!'</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q2</span><span class="q-title">Display salary by EmpID — handle NO_DATA_FOUND & TOO_MANY_ROWS</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    v_empid  <span class="tbl">EMPLOYEE</span>.EmpID<span class="op">%TYPE</span>  := <span class="op">&</span>emp_id;
+    v_name   <span class="tbl">EMPLOYEE</span>.EmpName<span class="op">%TYPE</span>;
+    v_salary <span class="tbl">EMPLOYEE</span>.Salary<span class="op">%TYPE</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> EmpName, Salary
+    <span class="kw">INTO</span> v_name, v_salary
+    <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>
+    <span class="kw">WHERE</span> EmpID <span class="op">=</span> v_empid;
+
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Employee: '</span> <span class="op">||</span> v_name);
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Salary  : '</span> <span class="op">||</span> v_salary);
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Error: Employee ID '</span> <span class="op">||</span> v_empid <span class="op">||</span> <span class="str">' not found!'</span>);
+    <span class="kw">WHEN</span> <span class="fn">TOO_MANY_ROWS</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Error: Multiple employees found for ID '</span> <span class="op">||</span> v_empid);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q3</span><span class="q-title">SAVEPOINT, ROLLBACK TO SAVEPOINT, COMMIT</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">BEGIN</span>
+    <span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span> (<span class="num">201</span>, <span class="str">'Ravi'</span>, <span class="str">'CSE'</span>, <span class="num">72</span>);
+    <span class="kw">SAVEPOINT</span> sp1;
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'After Insert 1 — SAVEPOINT sp1 created'</span>);
+
+    <span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span> (<span class="num">202</span>, <span class="str">'Sita'</span>, <span class="str">'ECE'</span>, <span class="num">85</span>);
+    <span class="kw">SAVEPOINT</span> sp2;
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'After Insert 2 — SAVEPOINT sp2 created'</span>);
+
+    <span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span> (<span class="num">203</span>, <span class="str">'Kiran'</span>, <span class="str">'IT'</span>, <span class="num">58</span>);
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'After Insert 3'</span>);
+
+    <span class="cm">-- Undo Insert 3 (Kiran) — rollback to sp2</span>
+    <span class="kw">ROLLBACK TO</span> sp2;
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Rolled back to sp2 — Kiran removed'</span>);
+
+    <span class="cm">-- Ravi and Sita remain; commit them</span>
+    <span class="kw">COMMIT</span>;
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'COMMITTED — Ravi & Sita saved permanently'</span>);
+<span class="kw">END</span>;
+/</code></pre>
+<div class="output-box">After Insert 1 — SAVEPOINT sp1 created
+After Insert 2 — SAVEPOINT sp2 created
+After Insert 3
+Rolled back to sp2 — Kiran removed
+COMMITTED — Ravi & Sita saved permanently</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q4</span><span class="q-title">Display marks using Sid & Cid — handle NO_DATA_FOUND & OTHERS</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    v_sid   <span class="tbl">ENROLLMENT</span>.Sid<span class="op">%TYPE</span> := <span class="op">&</span>student_id;
+    v_cid   <span class="tbl">ENROLLMENT</span>.Cid<span class="op">%TYPE</span> := <span class="str">'&course_id'</span>;
+    v_marks <span class="tbl">ENROLLMENT</span>.Marks<span class="op">%TYPE</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> Marks <span class="kw">INTO</span> v_marks
+    <span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span>
+    <span class="kw">WHERE</span> Sid <span class="op">=</span> v_sid <span class="kw">AND</span> Cid <span class="op">=</span> v_cid;
+
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Student '</span> <span class="op">||</span> v_sid <span class="op">||</span>
+        <span class="str">' scored '</span> <span class="op">||</span> v_marks <span class="op">||</span> <span class="str">' in course '</span> <span class="op">||</span> v_cid);
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Student '</span> <span class="op">||</span> v_sid <span class="op">||</span>
+            <span class="str">' is NOT enrolled in course '</span> <span class="op">||</span> v_cid);
+    <span class="kw">WHEN OTHERS THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Unexpected error: '</span> <span class="op">||</span> <span class="fn">SQLERRM</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

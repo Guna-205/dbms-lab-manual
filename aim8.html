@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aim 8 — Procedures & Functions | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="aim1.html">Aim 1</a></li><li><a href="aim2.html">Aim 2</a></li><li><a href="aim3.html">Aim 3</a></li><li><a href="aim4.html">Aim 4</a></li><li><a href="aim5.html">Aim 5</a></li><li><a href="aim6.html">Aim 6</a></li><li><a href="aim7.html">Aim 7</a></li><li><a href="aim8.html" class="active">Aim 8</a></li><li><a href="aim9.html">Aim 9</a></li><li><a href="aim10.html">Aim 10</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="aim-header g2"><div class="aim-number">Experiment 8</div><h2>Named Stored PL/SQL Procedures & Functions</h2></div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q1</span><span class="q-title">Procedure — Triangle Number Pattern</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">CREATE OR REPLACE PROCEDURE</span> <span class="fn">triangle</span>(n <span class="kw">IN</span> <span class="fn">NUMBER</span>) <span class="kw">AS</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">FOR</span> i <span class="kw">IN</span> <span class="num">1</span>..n <span class="kw">LOOP</span>
+        <span class="kw">FOR</span> j <span class="kw">IN</span> <span class="num">1</span>..i <span class="kw">LOOP</span>
+            <span class="fn">DBMS_OUTPUT.PUT</span>(j <span class="op">||</span> <span class="str">' '</span>);
+        <span class="kw">END LOOP</span>;
+        <span class="fn">DBMS_OUTPUT.NEW_LINE</span>;
+    <span class="kw">END LOOP</span>;
+<span class="kw">END</span> triangle;
+/
+
+<span class="cm">-- Execute the procedure</span>
+<span class="kw">SET SERVEROUTPUT ON</span>;
+<span class="kw">EXEC</span> <span class="fn">triangle</span>(<span class="num">5</span>);</code></pre>
+<div class="output-box">1
+1 2
+1 2 3
+1 2 3 4
+1 2 3 4 5</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q2</span><span class="q-title">Function — Factorial</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">CREATE OR REPLACE FUNCTION</span> <span class="fn">factorial</span>(a <span class="fn">NUMBER</span>) <span class="kw">RETURN</span> <span class="fn">NUMBER</span> <span class="kw">AS</span>
+    i <span class="fn">NUMBER</span>;
+    f <span class="fn">NUMBER</span>;
+<span class="kw">BEGIN</span>
+    f := <span class="num">1</span>;
+    <span class="kw">FOR</span> i <span class="kw">IN</span> <span class="num">1</span>..a <span class="kw">LOOP</span>
+        f := f <span class="op">*</span> i;
+    <span class="kw">END LOOP</span>;
+    <span class="kw">RETURN</span> f;
+<span class="kw">END</span> factorial;
+/
+
+<span class="cm">-- Call the function</span>
+<span class="kw">SELECT</span> <span class="fn">factorial</span>(<span class="num">6</span>) <span class="kw">AS</span> Result <span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre>
+<div class="output-box">RESULT
+------
+   720</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q3</span><span class="q-title">Procedure — Fetch and display employee details by EmpID</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">CREATE OR REPLACE PROCEDURE</span> <span class="fn">get_employee</span>(
+    p_empid <span class="kw">IN</span> <span class="tbl">EMPLOYEE</span>.EmpID<span class="op">%TYPE</span>
+) <span class="kw">AS</span>
+    v_name   <span class="tbl">EMPLOYEE</span>.EmpName<span class="op">%TYPE</span>;
+    v_salary <span class="tbl">EMPLOYEE</span>.Salary<span class="op">%TYPE</span>;
+    v_dept   <span class="tbl">EMPLOYEE</span>.DeptID<span class="op">%TYPE</span>;
+    v_hire   <span class="tbl">EMPLOYEE</span>.HireDate<span class="op">%TYPE</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> EmpName, Salary, DeptID, HireDate
+    <span class="kw">INTO</span>   v_name, v_salary, v_dept, v_hire
+    <span class="kw">FROM</span>   <span class="tbl">EMPLOYEE</span>
+    <span class="kw">WHERE</span>  EmpID <span class="op">=</span> p_empid;
+
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'══════════════════════════'</span>);
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Employee ID   : '</span> <span class="op">||</span> p_empid);
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Employee Name : '</span> <span class="op">||</span> v_name);
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Salary        : ₹'</span> <span class="op">||</span> v_salary);
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Department ID : '</span> <span class="op">||</span> v_dept);
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Hire Date     : '</span> <span class="op">||</span> <span class="fn">TO_CHAR</span>(v_hire, <span class="str">'DD-MON-YYYY'</span>));
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'══════════════════════════'</span>);
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Employee '</span> <span class="op">||</span> p_empid <span class="op">||</span> <span class="str">' not found!'</span>);
+<span class="kw">END</span>;
+/
+
+<span class="cm">-- Execute</span>
+<span class="kw">SET SERVEROUTPUT ON</span>;
+<span class="kw">EXEC</span> <span class="fn">get_employee</span>(<span class="num">101</span>);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q4</span><span class="q-title">Function — GCD of two numbers</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">CREATE OR REPLACE FUNCTION</span> <span class="fn">gcd</span>(
+    a <span class="fn">NUMBER</span>, b <span class="fn">NUMBER</span>
+) <span class="kw">RETURN</span> <span class="fn">NUMBER</span> <span class="kw">AS</span>
+    x <span class="fn">NUMBER</span> := a;
+    y <span class="fn">NUMBER</span> := b;
+    t <span class="fn">NUMBER</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">WHILE</span> y <span class="op">!=</span> <span class="num">0</span> <span class="kw">LOOP</span>
+        t := <span class="fn">MOD</span>(x, y);
+        x := y;
+        y := t;
+    <span class="kw">END LOOP</span>;
+    <span class="kw">RETURN</span> x;
+<span class="kw">END</span> gcd;
+/
+
+<span class="cm">-- Call it</span>
+<span class="kw">SELECT</span> <span class="fn">gcd</span>(<span class="num">56</span>, <span class="num">98</span>) <span class="kw">AS</span> <span class="str">"GCD"</span> <span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre>
+<div class="output-box">GCD
+---
+ 14</div>
+<div class="note">💡 Uses <strong>Euclidean Algorithm</strong>: repeatedly replace (x, y) with (y, x mod y) until y = 0.</div></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

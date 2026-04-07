@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aim 5 — SQL JOINs | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="aim1.html">Aim 1</a></li><li><a href="aim2.html">Aim 2</a></li><li><a href="aim3.html">Aim 3</a></li><li><a href="aim4.html">Aim 4</a></li><li><a href="aim5.html" class="active">Aim 5</a></li><li><a href="aim6.html">Aim 6</a></li><li><a href="aim7.html">Aim 7</a></li><li><a href="aim8.html">Aim 8</a></li><li><a href="aim9.html">Aim 9</a></li><li><a href="aim10.html">Aim 10</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="aim-header g2"><div class="aim-number">Experiment 5</div><h2>SQL JOIN Types — INNER, LEFT, RIGHT & FULL OUTER JOIN</h2></div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q1</span><span class="q-title">INNER JOIN: EmpName, DeptName and Location</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- INNER JOIN: Only matching records from both tables</span>
+<span class="kw">SELECT</span> e.EmpName, d.DeptName, d.Location
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span> e
+<span class="kw">INNER JOIN</span> <span class="tbl">DEPARTMENT</span> d
+    <span class="kw">ON</span> e.DeptID <span class="op">=</span> d.DeptID;</code></pre>
+<div class="note">💡 <strong>INNER JOIN</strong>: Returns rows only when there is a match in <em>both</em> tables.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q2</span><span class="q-title">LEFT OUTER JOIN: All students even if not enrolled</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- LEFT JOIN across 3 tables: STUDENT → ENROLLMENT → COURSE</span>
+<span class="kw">SELECT</span> s.Sname <span class="kw">AS</span> <span class="str">"Student_Name"</span>,
+       c.Cname <span class="kw">AS</span> <span class="str">"Course_Name"</span>,
+       e.Marks
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span> s
+<span class="kw">LEFT OUTER JOIN</span> <span class="tbl">ENROLLMENT</span> e <span class="kw">ON</span> s.Sid <span class="op">=</span> e.Sid
+<span class="kw">LEFT OUTER JOIN</span> <span class="tbl">COURSE</span> c     <span class="kw">ON</span> e.Cid <span class="op">=</span> c.Cid;</code></pre>
+<div class="note">💡 <strong>LEFT JOIN</strong>: All rows from the left table; NULL for non-matching right-table columns.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q3</span><span class="q-title">RIGHT OUTER JOIN: All books even if not issued</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- RIGHT JOIN: MEMBER → ISSUE → BOOK (all books)</span>
+<span class="kw">SELECT</span> m.MemberName, b.Title <span class="kw">AS</span> <span class="str">"Book_Title"</span>,
+       i.IssueDate
+<span class="kw">FROM</span> <span class="tbl">MEMBER</span> m
+<span class="kw">RIGHT OUTER JOIN</span> <span class="tbl">ISSUE</span> i <span class="kw">ON</span> m.MemberID <span class="op">=</span> i.MemberID
+<span class="kw">RIGHT OUTER JOIN</span> <span class="tbl">BOOK</span> b  <span class="kw">ON</span> i.BookID <span class="op">=</span> b.BookID;</code></pre>
+<div class="note">💡 <strong>RIGHT JOIN</strong>: All rows from the right table; NULL for non-matching left-table columns.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q4</span><span class="q-title">FULL OUTER JOIN: Patient, Doctor and Fees</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- FULL OUTER JOIN across 3 tables</span>
+<span class="kw">SELECT</span> p.Pname <span class="kw">AS</span> <span class="str">"Patient_Name"</span>,
+       d.Dname <span class="kw">AS</span> <span class="str">"Doctor_Name"</span>,
+       t.Fees
+<span class="kw">FROM</span> <span class="tbl">PATIENT</span> p
+<span class="kw">FULL OUTER JOIN</span> <span class="tbl">TREATMENT</span> t <span class="kw">ON</span> p.Pid <span class="op">=</span> t.Pid
+<span class="kw">FULL OUTER JOIN</span> <span class="tbl">DOCTOR</span> d    <span class="kw">ON</span> t.Did <span class="op">=</span> d.Did;</code></pre>
+<div class="note">💡 <strong>FULL OUTER JOIN</strong>: Returns all rows from <em>both</em> tables, with NULLs where there's no match.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q5</span><span class="q-title">LEFT OUTER JOIN (3 tables): EmpName, Project Name, Hours</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> e.EmpName,
+       p.ProjName <span class="kw">AS</span> <span class="str">"Project_Name"</span>,
+       w.Hours
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span> e
+<span class="kw">LEFT OUTER JOIN</span> <span class="tbl">WORKS_ON</span> w <span class="kw">ON</span> e.EmpID <span class="op">=</span> w.EmpID
+<span class="kw">LEFT OUTER JOIN</span> <span class="tbl">PROJECT</span> p  <span class="kw">ON</span> w.ProjID <span class="op">=</span> p.ProjID;</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

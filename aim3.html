@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aim 3 — Aggregates, GROUP BY & Views | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="aim1.html">Aim 1</a></li><li><a href="aim2.html">Aim 2</a></li><li><a href="aim3.html" class="active">Aim 3</a></li><li><a href="aim4.html">Aim 4</a></li><li><a href="aim5.html">Aim 5</a></li><li><a href="aim6.html">Aim 6</a></li><li><a href="aim7.html">Aim 7</a></li><li><a href="aim8.html">Aim 8</a></li><li><a href="aim9.html">Aim 9</a></li><li><a href="aim10.html">Aim 10</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="aim-header g3"><div class="aim-number">Experiment 3</div><h2>Aggregate Functions, GROUP BY / HAVING & Views</h2></div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q1</span><span class="q-title">Department-wise COUNT and AVG salary using GROUP BY</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> DeptID,
+       <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="str">"Emp_Count"</span>,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Salary), <span class="num">2</span>) <span class="kw">AS</span> <span class="str">"Avg_Salary"</span>
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>
+<span class="kw">GROUP BY</span> DeptID
+<span class="kw">ORDER BY</span> DeptID;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q2</span><span class="q-title">Departments with AVG salary > 30000 using HAVING</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> DeptID,
+       <span class="fn">ROUND</span>(<span class="fn">AVG</span>(Salary), <span class="num">2</span>) <span class="kw">AS</span> <span class="str">"Avg_Salary"</span>
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>
+<span class="kw">GROUP BY</span> DeptID
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(Salary) <span class="op">></span> <span class="num">30000</span>
+<span class="kw">ORDER BY</span> Avg_Salary <span class="kw">DESC</span>;</code></pre>
+<div class="note">💡 <strong>HAVING</strong> filters groups (after GROUP BY), while <strong>WHERE</strong> filters individual rows (before GROUP BY).</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q3</span><span class="q-title">MAX and MIN salary across the company</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">MAX</span>(Salary) <span class="kw">AS</span> <span class="str">"Highest_Salary"</span>,
+       <span class="fn">MIN</span>(Salary) <span class="kw">AS</span> <span class="str">"Lowest_Salary"</span>
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q4</span><span class="q-title">Total order amount per customer using SUM and GROUP BY</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> c.CustID, c.CustName,
+       <span class="fn">SUM</span>(o.Amount) <span class="kw">AS</span> <span class="str">"Total_Amount"</span>
+<span class="kw">FROM</span> <span class="tbl">CUSTOMER</span> c
+<span class="kw">JOIN</span> <span class="tbl">ORDERS</span> o <span class="kw">ON</span> c.CustID <span class="op">=</span> o.CustID
+<span class="kw">GROUP BY</span> c.CustID, c.CustName
+<span class="kw">ORDER BY</span> Total_Amount <span class="kw">DESC</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q5</span><span class="q-title">CREATE and DROP a VIEW</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- Create a VIEW showing employee name and department name</span>
+<span class="kw">CREATE OR REPLACE VIEW</span> <span class="tbl">emp_dept_view</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> e.EmpName, d.DeptName
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span> e
+<span class="kw">JOIN</span> <span class="tbl">DEPARTMENT</span> d <span class="kw">ON</span> e.DeptID <span class="op">=</span> d.DeptID;
+
+<span class="cm">-- Query the view</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tbl">emp_dept_view</span>;
+
+<span class="cm">-- Drop the view</span>
+<span class="kw">DROP VIEW</span> <span class="tbl">emp_dept_view</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q6</span><span class="q-title">Courses with more than 2 students using GROUP BY + HAVING + COUNT</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> e.Cid, c.Cname,
+       <span class="fn">COUNT</span>(e.Sid) <span class="kw">AS</span> <span class="str">"Student_Count"</span>
+<span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span> e
+<span class="kw">JOIN</span> <span class="tbl">COURSE</span> c <span class="kw">ON</span> e.Cid <span class="op">=</span> c.Cid
+<span class="kw">GROUP BY</span> e.Cid, c.Cname
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(e.Sid) <span class="op">></span> <span class="num">2</span>
+<span class="kw">ORDER BY</span> Student_Count <span class="kw">DESC</span>;</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

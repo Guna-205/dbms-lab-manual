@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Set 7 — Placement Eligibility | DBMS Lab Exam</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="set1.html">Set 1</a></li><li><a href="set2.html">Set 2</a></li><li><a href="set3.html">Set 3</a></li><li><a href="set4.html">Set 4</a></li><li><a href="set5.html">Set 5</a></li><li><a href="set6.html">Set 6</a></li><li><a href="set7.html" class="active">Set 7</a></li><li><a href="csm-b.html">CSM-B</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="set-header"><h2>Set 7 — Placement Eligibility</h2><p>Using UNION, INTERSECT, MINUS Set Operators</p></div>
+
+<pre><code><span class="kw">CREATE TABLE</span> <span class="tbl">SKILL</span>(sid <span class="fn">NUMBER</span>(<span class="num">4</span>), skill_name <span class="fn">VARCHAR2</span>(<span class="num">30</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">CERTIFICATION</span>(sid <span class="fn">NUMBER</span>(<span class="num">4</span>), cert_name <span class="fn">VARCHAR2</span>(<span class="num">30</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">BACKLOGS</span>(sid <span class="fn">NUMBER</span>(<span class="num">4</span>), backlog_count <span class="fn">NUMBER</span>(<span class="num">2</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">CGPA</span>(sid <span class="fn">NUMBER</span>(<span class="num">4</span>), cgpa <span class="fn">NUMBER</span>(<span class="num">3</span>,<span class="num">1</span>));
+
+<span class="kw">INSERT INTO</span> <span class="tbl">SKILL</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'Python'</span>); <span class="kw">INSERT INTO</span> <span class="tbl">SKILL</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'SQL'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">SKILL</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'Java'</span>);   <span class="kw">INSERT INTO</span> <span class="tbl">SKILL</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'Python'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">SKILL</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'Python'</span>); <span class="kw">INSERT INTO</span> <span class="tbl">SKILL</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'SQL'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">SKILL</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'Java'</span>);   <span class="kw">INSERT INTO</span> <span class="tbl">SKILL</span> <span class="kw">VALUES</span>(<span class="num">5</span>,<span class="str">'C++'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">CERTIFICATION</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'AWS'</span>);   <span class="kw">INSERT INTO</span> <span class="tbl">CERTIFICATION</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'Azure'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">CERTIFICATION</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'GCP'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">BACKLOGS</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="num">0</span>); <span class="kw">INSERT INTO</span> <span class="tbl">BACKLOGS</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="num">0</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">BACKLOGS</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="num">1</span>); <span class="kw">INSERT INTO</span> <span class="tbl">BACKLOGS</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="num">2</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">BACKLOGS</span> <span class="kw">VALUES</span>(<span class="num">5</span>,<span class="num">0</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">CGPA</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="num">8.5</span>); <span class="kw">INSERT INTO</span> <span class="tbl">CGPA</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="num">7.2</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">CGPA</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="num">7.8</span>); <span class="kw">INSERT INTO</span> <span class="tbl">CGPA</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="num">6.5</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">CGPA</span> <span class="kw">VALUES</span>(<span class="num">5</span>,<span class="num">5.8</span>);
+<span class="kw">COMMIT</span>;</code></pre>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge">a</span><span class="q-title">Eligible students: CGPA ≥ 7 AND no backlogs</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> c.sid, c.cgpa, b.backlog_count
+<span class="kw">FROM</span> <span class="tbl">CGPA</span> c <span class="kw">JOIN</span> <span class="tbl">BACKLOGS</span> b <span class="kw">ON</span> c.sid<span class="op">=</span>b.sid
+<span class="kw">WHERE</span> c.cgpa <span class="op">>=</span> <span class="num">7</span> <span class="kw">AND</span> b.backlog_count <span class="op">=</span> <span class="num">0</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">b</span><span class="q-title">Python OR Java skill (UNION)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> sid <span class="kw">FROM</span> <span class="tbl">SKILL</span> <span class="kw">WHERE</span> skill_name<span class="op">=</span><span class="str">'Python'</span>
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> sid <span class="kw">FROM</span> <span class="tbl">SKILL</span> <span class="kw">WHERE</span> skill_name<span class="op">=</span><span class="str">'Java'</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">c</span><span class="q-title">Both Python AND SQL (INTERSECT)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> sid <span class="kw">FROM</span> <span class="tbl">SKILL</span> <span class="kw">WHERE</span> skill_name<span class="op">=</span><span class="str">'Python'</span>
+<span class="kw">INTERSECT</span>
+<span class="kw">SELECT</span> sid <span class="kw">FROM</span> <span class="tbl">SKILL</span> <span class="kw">WHERE</span> skill_name<span class="op">=</span><span class="str">'SQL'</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">d</span><span class="q-title">Skills but no certifications (MINUS)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT DISTINCT</span> sid <span class="kw">FROM</span> <span class="tbl">SKILL</span>
+<span class="kw">MINUS</span>
+<span class="kw">SELECT DISTINCT</span> sid <span class="kw">FROM</span> <span class="tbl">CERTIFICATION</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">e</span><span class="q-title">Categorize: Eligible / Nearly Eligible / Not Eligible</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- Eligible: CGPA ≥ 7 AND backlogs = 0</span>
+<span class="kw">SELECT</span> sid, <span class="str">'Eligible'</span> <span class="kw">AS</span> Status <span class="kw">FROM</span> <span class="tbl">CGPA</span> <span class="kw">WHERE</span> cgpa<span class="op">>=</span><span class="num">7</span>
+    <span class="kw">AND</span> sid <span class="kw">IN</span> (<span class="kw">SELECT</span> sid <span class="kw">FROM</span> <span class="tbl">BACKLOGS</span> <span class="kw">WHERE</span> backlog_count<span class="op">=</span><span class="num">0</span>)
+<span class="kw">UNION</span>
+<span class="cm">-- Nearly Eligible: CGPA ≥ 6.5 but has backlogs OR CGPA < 7 with no backlogs</span>
+<span class="kw">SELECT</span> sid, <span class="str">'Nearly Eligible'</span> <span class="kw">FROM</span> <span class="tbl">CGPA</span> <span class="kw">WHERE</span> cgpa <span class="kw">BETWEEN</span> <span class="num">6.5</span> <span class="kw">AND</span> <span class="num">6.9</span>
+    <span class="kw">AND</span> sid <span class="kw">IN</span> (<span class="kw">SELECT</span> sid <span class="kw">FROM</span> <span class="tbl">BACKLOGS</span> <span class="kw">WHERE</span> backlog_count<span class="op">=</span><span class="num">0</span>)
+<span class="kw">UNION</span>
+<span class="cm">-- Not Eligible: CGPA < 6.5 OR has backlogs > 0</span>
+<span class="kw">SELECT</span> sid, <span class="str">'Not Eligible'</span> <span class="kw">FROM</span> <span class="tbl">CGPA</span> <span class="kw">WHERE</span> cgpa<span class="op"><</span><span class="num">6.5</span>
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> sid, <span class="str">'Not Eligible'</span> <span class="kw">FROM</span> <span class="tbl">BACKLOGS</span> <span class="kw">WHERE</span> backlog_count<span class="op">></span><span class="num">0</span>
+    <span class="kw">AND</span> sid <span class="kw">NOT IN</span> (<span class="kw">SELECT</span> sid <span class="kw">FROM</span> <span class="tbl">CGPA</span> <span class="kw">WHERE</span> cgpa<span class="op">>=</span><span class="num">7</span>)
+<span class="kw">ORDER BY</span> sid;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">PL</span><span class="q-title">PL/SQL — Exception handling</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+<span class="kw">DECLARE</span>
+    v_sid  <span class="fn">NUMBER</span> := <span class="op">&</span>student_id;
+    v_cgpa <span class="fn">NUMBER</span>(<span class="num">3</span>,<span class="num">1</span>);
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> cgpa <span class="kw">INTO</span> v_cgpa <span class="kw">FROM</span> <span class="tbl">CGPA</span> <span class="kw">WHERE</span> sid<span class="op">=</span>v_sid;
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'CGPA: '</span><span class="op">||</span>v_cgpa);
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Student ID does not exist'</span>);
+    <span class="kw">WHEN</span> <span class="fn">TOO_MANY_ROWS</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Duplicate Student IDs found'</span>);
+    <span class="kw">WHEN OTHERS THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'An unexpected error occurred'</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

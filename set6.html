@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Set 6 — Library Database | DBMS Lab Exam</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="set1.html">Set 1</a></li><li><a href="set2.html">Set 2</a></li><li><a href="set3.html">Set 3</a></li><li><a href="set4.html">Set 4</a></li><li><a href="set5.html">Set 5</a></li><li><a href="set6.html" class="active">Set 6</a></li><li><a href="set7.html">Set 7</a></li><li><a href="csm-b.html">CSM-B</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="set-header"><h2>Set 6 — Library Database</h2><p>BOOK + MEMBER + ISSUE Schema</p></div>
+
+<pre><code><span class="kw">CREATE TABLE</span> <span class="tbl">BOOK</span>(BookID <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>, Title <span class="fn">VARCHAR2</span>(<span class="num">40</span>), Author <span class="fn">VARCHAR2</span>(<span class="num">30</span>), Price <span class="fn">NUMBER</span>(<span class="num">6</span>,<span class="num">2</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">MEMBER</span>(MemberID <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>, MemberName <span class="fn">VARCHAR2</span>(<span class="num">30</span>), City <span class="fn">VARCHAR2</span>(<span class="num">20</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">ISSUE</span>(IssueID <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>, MemberID <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">REFERENCES</span> <span class="tbl">MEMBER</span>(MemberID), BookID <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">REFERENCES</span> <span class="tbl">BOOK</span>(BookID), IssueDate <span class="fn">DATE</span>);
+
+<span class="kw">INSERT INTO</span> <span class="tbl">BOOK</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'Database Systems'</span>,<span class="str">'Navathe'</span>,<span class="num">450</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">BOOK</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'Operating Systems'</span>,<span class="str">'Galvin'</span>,<span class="num">500</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">BOOK</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'Data Structures'</span>,<span class="str">'Horowitz'</span>,<span class="num">350</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">BOOK</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'Computer Networks'</span>,<span class="str">'Tanenbaum'</span>,<span class="num">600</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">MEMBER</span> <span class="kw">VALUES</span>(<span class="num">101</span>,<span class="str">'Arun'</span>,<span class="str">'Hyderabad'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">MEMBER</span> <span class="kw">VALUES</span>(<span class="num">102</span>,<span class="str">'Bhanu'</span>,<span class="str">'Chennai'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">MEMBER</span> <span class="kw">VALUES</span>(<span class="num">103</span>,<span class="str">'Chitra'</span>,<span class="str">'Hyderabad'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ISSUE</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="num">101</span>,<span class="num">1</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-MAR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">ISSUE</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="num">101</span>,<span class="num">3</span>,<span class="fn">TO_DATE</span>(<span class="str">'10-MAR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">ISSUE</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="num">102</span>,<span class="num">2</span>,<span class="fn">TO_DATE</span>(<span class="str">'15-MAR-2026'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">COMMIT</span>;</code></pre>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge">a</span><span class="q-title">Members who have issued books (IN)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> MemberID, MemberName <span class="kw">FROM</span> <span class="tbl">MEMBER</span>
+<span class="kw">WHERE</span> MemberID <span class="kw">IN</span> (<span class="kw">SELECT DISTINCT</span> MemberID <span class="kw">FROM</span> <span class="tbl">ISSUE</span>);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">b</span><span class="q-title">Uppercase book titles</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">UPPER</span>(Title) <span class="kw">AS</span> Upper_Title <span class="kw">FROM</span> <span class="tbl">BOOK</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">c</span><span class="q-title">First 4 characters of book title (SUBSTR)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> Title, <span class="fn">SUBSTR</span>(Title,<span class="num">1</span>,<span class="num">4</span>) <span class="kw">AS</span> Short <span class="kw">FROM</span> <span class="tbl">BOOK</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">d</span><span class="q-title">Length of each book title</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> Title, <span class="fn">LENGTH</span>(Title) <span class="kw">AS</span> Len <span class="kw">FROM</span> <span class="tbl">BOOK</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">e</span><span class="q-title">SYSDATE</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">SYSDATE</span> <span class="kw">AS</span> Today <span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">f</span><span class="q-title">Date 6 months from now (ADD_MONTHS)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">ADD_MONTHS</span>(<span class="fn">SYSDATE</span>, <span class="num">6</span>) <span class="kw">AS</span> After_6_Months <span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">g</span><span class="q-title">RIGHT JOIN — Member, Book, IssueDate</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> m.MemberName, b.Title, i.IssueDate
+<span class="kw">FROM</span> <span class="tbl">MEMBER</span> m
+<span class="kw">RIGHT JOIN</span> <span class="tbl">ISSUE</span> i <span class="kw">ON</span> m.MemberID<span class="op">=</span>i.MemberID
+<span class="kw">RIGHT JOIN</span> <span class="tbl">BOOK</span> b <span class="kw">ON</span> i.BookID<span class="op">=</span>b.BookID;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">PL</span><span class="q-title">PL/SQL — Book title by MemberID</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+<span class="kw">DECLARE</span>
+    v_mid <span class="fn">NUMBER</span> := <span class="op">&</span>member_id;
+    v_title <span class="fn">VARCHAR2</span>(<span class="num">40</span>);
+<span class="kw">BEGIN</span>
+    <span class="kw">FOR</span> rec <span class="kw">IN</span> (
+        <span class="kw">SELECT</span> b.Title <span class="kw">FROM</span> <span class="tbl">ISSUE</span> i
+        <span class="kw">JOIN</span> <span class="tbl">BOOK</span> b <span class="kw">ON</span> i.BookID<span class="op">=</span>b.BookID
+        <span class="kw">WHERE</span> i.MemberID<span class="op">=</span>v_mid
+    ) <span class="kw">LOOP</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Book: '</span><span class="op">||</span>rec.Title);
+    <span class="kw">END LOOP</span>;
+    <span class="kw">IF</span> <span class="fn">SQL%ROWCOUNT</span> <span class="op">=</span> <span class="num">0</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'No books issued to this member!'</span>);
+    <span class="kw">END IF</span>;
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN OTHERS THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Error: '</span><span class="op">||</span><span class="fn">SQLERRM</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

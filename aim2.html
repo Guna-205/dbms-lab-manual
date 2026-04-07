@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aim 2 — Advanced SELECT & Subqueries | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="aim1.html">Aim 1</a></li><li><a href="aim2.html" class="active">Aim 2</a></li><li><a href="aim3.html">Aim 3</a></li><li><a href="aim4.html">Aim 4</a></li><li><a href="aim5.html">Aim 5</a></li><li><a href="aim6.html">Aim 6</a></li><li><a href="aim7.html">Aim 7</a></li><li><a href="aim8.html">Aim 8</a></li><li><a href="aim9.html">Aim 9</a></li><li><a href="aim10.html">Aim 10</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="aim-header g2">
+  <div class="aim-number">Experiment 2</div>
+  <h2>Advanced SELECT Queries — Subqueries & Set Operators</h2>
+</div>
+
+<div class="note">📋 <strong>Pre-requisite Tables:</strong> STUDENT(Sid, Sname, Dept, Marks), EMPLOYEE(EmpID, EmpName, Salary, DeptID), COURSE(Cid, Cname), ENROLLMENT(Sid, Cid), CUSTOMER(CustID, CustName), ORDERS(OrderID, CustID, Amount)</div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q1</span><span class="q-title">4th rank student using subquery with ORDER BY and OFFSET</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- Method 1: Using ROWNUM (Oracle classic)</span>
+<span class="kw">SELECT</span> Sid, Sname, Marks
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> Sid, Sname, Marks,
+           <span class="fn">ROWNUM</span> <span class="kw">AS</span> rn
+    <span class="kw">FROM</span> (
+        <span class="kw">SELECT</span> Sid, Sname, Marks
+        <span class="kw">FROM</span> <span class="tbl">STUDENT</span>
+        <span class="kw">ORDER BY</span> Marks <span class="kw">DESC</span>
+    )
+)
+<span class="kw">WHERE</span> rn <span class="op">=</span> <span class="num">4</span>;
+
+<span class="cm">-- Method 2: Using OFFSET-FETCH (Oracle 12c+)</span>
+<span class="kw">SELECT</span> Sid, Sname, Marks
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span>
+<span class="kw">ORDER BY</span> Marks <span class="kw">DESC</span>
+<span class="kw">OFFSET</span> <span class="num">3</span> <span class="kw">ROWS FETCH NEXT</span> <span class="num">1</span> <span class="kw">ROWS ONLY</span>;
+
+<span class="cm">-- Method 3: Using DENSE_RANK()</span>
+<span class="kw">SELECT</span> Sid, Sname, Marks
+<span class="kw">FROM</span> (
+    <span class="kw">SELECT</span> Sid, Sname, Marks,
+           <span class="fn">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> Marks <span class="kw">DESC</span>) <span class="kw">AS</span> rnk
+    <span class="kw">FROM</span> <span class="tbl">STUDENT</span>
+)
+<span class="kw">WHERE</span> rnk <span class="op">=</span> <span class="num">4</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q2</span><span class="q-title">Employees with salary > ANY salary in department 10</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- ANY: salary greater than at least one employee in dept 10</span>
+<span class="kw">SELECT</span> EmpID, EmpName, Salary
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>
+<span class="kw">WHERE</span> Salary <span class="op">></span> <span class="kw">ANY</span> (
+    <span class="kw">SELECT</span> Salary
+    <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>
+    <span class="kw">WHERE</span> DeptID <span class="op">=</span> <span class="num">10</span>
+);</code></pre>
+<div class="note">💡 <code>> ANY</code> means greater than the <strong>minimum</strong> value returned by the subquery.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q3</span><span class="q-title">Employees with salary > ALL salaries in department 20</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- ALL: salary greater than every employee in dept 20</span>
+<span class="kw">SELECT</span> EmpID, EmpName, Salary
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>
+<span class="kw">WHERE</span> Salary <span class="op">></span> <span class="kw">ALL</span> (
+    <span class="kw">SELECT</span> Salary
+    <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>
+    <span class="kw">WHERE</span> DeptID <span class="op">=</span> <span class="num">20</span>
+);</code></pre>
+<div class="note">💡 <code>> ALL</code> means greater than the <strong>maximum</strong> value returned by the subquery.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q4</span><span class="q-title">Students enrolled in specific courses using IN</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> Sid, Sname
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span>
+<span class="kw">WHERE</span> Sid <span class="kw">IN</span> (
+    <span class="kw">SELECT</span> Sid
+    <span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span>
+    <span class="kw">WHERE</span> Cid <span class="kw">IN</span> (<span class="str">'CS101'</span>, <span class="str">'CS102'</span>, <span class="str">'MA201'</span>)
+);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q5</span><span class="q-title">Customers with at least one order using EXISTS</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> c.CustID, c.CustName
+<span class="kw">FROM</span> <span class="tbl">CUSTOMER</span> c
+<span class="kw">WHERE EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span>
+    <span class="kw">FROM</span> <span class="tbl">ORDERS</span> o
+    <span class="kw">WHERE</span> o.CustID <span class="op">=</span> c.CustID
+);</code></pre>
+<div class="note">💡 <strong>EXISTS</strong> returns TRUE if the subquery returns at least one row. It is a <em>correlated</em> subquery.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q6</span><span class="q-title">Students NOT enrolled in any course using NOT EXISTS</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> s.Sid, s.Sname
+<span class="kw">FROM</span> <span class="tbl">STUDENT</span> s
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span>
+    <span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span> e
+    <span class="kw">WHERE</span> e.Sid <span class="op">=</span> s.Sid
+);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">Q7</span><span class="q-title">UNION and INTERSECT set operators</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- UNION: Combine CSE and ECE students (removes duplicates)</span>
+<span class="kw">SELECT</span> Sid, Sname <span class="kw">FROM</span> <span class="tbl">STUDENT</span> <span class="kw">WHERE</span> Dept <span class="op">=</span> <span class="str">'CSE'</span>
+<span class="kw">UNION</span>
+<span class="kw">SELECT</span> Sid, Sname <span class="kw">FROM</span> <span class="tbl">STUDENT</span> <span class="kw">WHERE</span> Dept <span class="op">=</span> <span class="str">'ECE'</span>;
+
+<span class="cm">-- INTERSECT: Students enrolled in BOTH CS101 and CS102</span>
+<span class="kw">SELECT</span> Sid <span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span> <span class="kw">WHERE</span> Cid <span class="op">=</span> <span class="str">'CS101'</span>
+<span class="kw">INTERSECT</span>
+<span class="kw">SELECT</span> Sid <span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span> <span class="kw">WHERE</span> Cid <span class="op">=</span> <span class="str">'CS102'</span>;
+
+<span class="cm">-- MINUS: Students in CS101 but NOT in CS102</span>
+<span class="kw">SELECT</span> Sid <span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span> <span class="kw">WHERE</span> Cid <span class="op">=</span> <span class="str">'CS101'</span>
+<span class="kw">MINUS</span>
+<span class="kw">SELECT</span> Sid <span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span> <span class="kw">WHERE</span> Cid <span class="op">=</span> <span class="str">'CS102'</span>;</code></pre>
+<div class="note">📌 <strong>UNION</strong> = A ∪ B, <strong>INTERSECT</strong> = A ∩ B, <strong>MINUS</strong> = A − B. All require same number/type of columns.</div></div></div>
+
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aim 7 — PL/SQL Control Structures | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="aim1.html">Aim 1</a></li><li><a href="aim2.html">Aim 2</a></li><li><a href="aim3.html">Aim 3</a></li><li><a href="aim4.html">Aim 4</a></li><li><a href="aim5.html">Aim 5</a></li><li><a href="aim6.html">Aim 6</a></li><li><a href="aim7.html" class="active">Aim 7</a></li><li><a href="aim8.html">Aim 8</a></li><li><a href="aim9.html">Aim 9</a></li><li><a href="aim10.html">Aim 10</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="aim-header"><div class="aim-number">Experiment 7</div><h2>PL/SQL — Conditional & Looping Control Structures</h2></div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q1</span><span class="q-title">Armstrong Number using WHILE loop</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    n <span class="fn">NUMBER</span>(<span class="num">10</span>);
+    r <span class="fn">NUMBER</span>(<span class="num">10</span>);
+    c <span class="fn">NUMBER</span>(<span class="num">10</span>) := <span class="num">0</span>;
+    t <span class="fn">NUMBER</span>(<span class="num">10</span>);
+<span class="kw">BEGIN</span>
+    n := <span class="op">&</span>number;
+    t := n;
+
+    <span class="kw">WHILE</span> (n <span class="op">></span> <span class="num">0</span>) <span class="kw">LOOP</span>
+        r := <span class="fn">MOD</span>(n, <span class="num">10</span>);
+        c := r <span class="op">*</span> r <span class="op">*</span> r <span class="op">+</span> c;
+        n := <span class="fn">TRUNC</span>(n <span class="op">/</span> <span class="num">10</span>);
+    <span class="kw">END LOOP</span>;
+
+    <span class="kw">IF</span> (c <span class="op">=</span> t) <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(t <span class="op">||</span> <span class="str">' is an Armstrong number'</span>);
+    <span class="kw">ELSE</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(t <span class="op">||</span> <span class="str">' is NOT an Armstrong number'</span>);
+    <span class="kw">END IF</span>;
+<span class="kw">END</span>;
+/</code></pre>
+<div class="output-box">Enter value for number: 153
+153 is an Armstrong number</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q2</span><span class="q-title">Factorial using WHILE loop</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    n   <span class="fn">NUMBER</span> := <span class="op">&</span>number;
+    f   <span class="fn">NUMBER</span> := <span class="num">1</span>;
+    i   <span class="fn">NUMBER</span> := <span class="num">1</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">WHILE</span> i <span class="op"><=</span> n <span class="kw">LOOP</span>
+        f := f <span class="op">*</span> i;
+        i := i <span class="op">+</span> <span class="num">1</span>;
+    <span class="kw">END LOOP</span>;
+
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Factorial of '</span> <span class="op">||</span> n <span class="op">||</span> <span class="str">' = '</span> <span class="op">||</span> f);
+<span class="kw">END</span>;
+/</code></pre>
+<div class="output-box">Enter value for number: 6
+Factorial of 6 = 720</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q3</span><span class="q-title">Fibonacci Series using WHILE loop</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    a     <span class="fn">NUMBER</span> := <span class="num">0</span>;
+    b     <span class="fn">NUMBER</span> := <span class="num">1</span>;
+    temp  <span class="fn">NUMBER</span>;
+    lim   <span class="fn">NUMBER</span> := <span class="op">&</span>limit;
+<span class="kw">BEGIN</span>
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Fibonacci series up to '</span> <span class="op">||</span> lim <span class="op">||</span> <span class="str">':'</span>);
+    <span class="kw">WHILE</span> a <span class="op"><=</span> lim <span class="kw">LOOP</span>
+        <span class="fn">DBMS_OUTPUT.PUT</span>(a <span class="op">||</span> <span class="str">' '</span>);
+        temp := a <span class="op">+</span> b;
+        a := b;
+        b := temp;
+    <span class="kw">END LOOP</span>;
+    <span class="fn">DBMS_OUTPUT.NEW_LINE</span>;
+<span class="kw">END</span>;
+/</code></pre>
+<div class="output-box">Enter value for limit: 50
+Fibonacci series up to 50:
+0 1 1 2 3 5 8 13 21 34</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q4</span><span class="q-title">Reverse of a Number using MOD + TRUNC</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    n   <span class="fn">NUMBER</span> := <span class="op">&</span>number;
+    rev <span class="fn">NUMBER</span> := <span class="num">0</span>;
+    r   <span class="fn">NUMBER</span>;
+    t   <span class="fn">NUMBER</span> := n;
+<span class="kw">BEGIN</span>
+    <span class="kw">WHILE</span> n <span class="op">></span> <span class="num">0</span> <span class="kw">LOOP</span>
+        r   := <span class="fn">MOD</span>(n, <span class="num">10</span>);
+        rev := rev <span class="op">*</span> <span class="num">10</span> <span class="op">+</span> r;
+        n   := <span class="fn">TRUNC</span>(n <span class="op">/</span> <span class="num">10</span>);
+    <span class="kw">END LOOP</span>;
+
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Original: '</span> <span class="op">||</span> t <span class="op">||</span> <span class="str">' → Reverse: '</span> <span class="op">||</span> rev);
+<span class="kw">END</span>;
+/</code></pre>
+<div class="output-box">Enter value for number: 12345
+Original: 12345 → Reverse: 54321</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q5</span><span class="q-title">Categorize Salary using Nested IF; raise exception if NULL</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    v_empid  <span class="fn">NUMBER</span> := <span class="op">&</span>emp_id;
+    v_salary <span class="tbl">EMPLOYEE</span>.Salary<span class="op">%TYPE</span>;
+    v_name   <span class="tbl">EMPLOYEE</span>.EmpName<span class="op">%TYPE</span>;
+    e_null_salary <span class="kw">EXCEPTION</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> EmpName, Salary <span class="kw">INTO</span> v_name, v_salary
+    <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span> <span class="kw">WHERE</span> EmpID <span class="op">=</span> v_empid;
+
+    <span class="kw">IF</span> v_salary <span class="kw">IS NULL THEN</span>
+        <span class="kw">RAISE</span> e_null_salary;
+    <span class="kw">ELSIF</span> v_salary <span class="op">></span> <span class="num">50000</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(v_name <span class="op">||</span> <span class="str">': HIGH salary (₹'</span> <span class="op">||</span> v_salary <span class="op">||</span> <span class="str">')'</span>);
+    <span class="kw">ELSIF</span> v_salary <span class="op">BETWEEN</span> <span class="num">25000</span> <span class="kw">AND</span> <span class="num">50000</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(v_name <span class="op">||</span> <span class="str">': MEDIUM salary (₹'</span> <span class="op">||</span> v_salary <span class="op">||</span> <span class="str">')'</span>);
+    <span class="kw">ELSE</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(v_name <span class="op">||</span> <span class="str">': LOW salary (₹'</span> <span class="op">||</span> v_salary <span class="op">||</span> <span class="str">')'</span>);
+    <span class="kw">END IF</span>;
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> e_null_salary <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Error: Salary is NULL for '</span> <span class="op">||</span> v_name);
+    <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Employee not found!'</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q6</span><span class="q-title">FOR Loop — Display marks; raise exception if outside 0–100</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    <span class="kw">CURSOR</span> c_marks <span class="kw">IS SELECT</span> Sid, Marks <span class="kw">FROM</span> <span class="tbl">ENROLLMENT</span>;
+    e_invalid_marks <span class="kw">EXCEPTION</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">FOR</span> rec <span class="kw">IN</span> c_marks <span class="kw">LOOP</span>
+        <span class="kw">IF</span> rec.Marks <span class="op"><</span> <span class="num">0</span> <span class="kw">OR</span> rec.Marks <span class="op">></span> <span class="num">100</span> <span class="kw">THEN</span>
+            <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Invalid marks for Sid '</span> <span class="op">||</span> rec.Sid);
+            <span class="kw">RAISE</span> e_invalid_marks;
+        <span class="kw">END IF</span>;
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Sid: '</span> <span class="op">||</span> rec.Sid <span class="op">||</span> <span class="str">' — Marks: '</span> <span class="op">||</span> rec.Marks);
+    <span class="kw">END LOOP</span>;
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> e_invalid_marks <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'ERROR: Marks must be between 0 and 100!'</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">Q7</span><span class="q-title">CASE expression — Categorize orders as High/Medium/Low</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> OrderID, CustID, Amount,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> Amount <span class="op">></span> <span class="num">5000</span>  <span class="kw">THEN</span> <span class="str">'High'</span>
+        <span class="kw">WHEN</span> Amount <span class="op">>=</span> <span class="num">2000</span> <span class="kw">THEN</span> <span class="str">'Medium'</span>
+        <span class="kw">ELSE</span>                      <span class="str">'Low'</span>
+    <span class="kw">END</span> <span class="kw">AS</span> <span class="str">"Order_Category"</span>
+<span class="kw">FROM</span> <span class="tbl">ORDERS</span>
+<span class="kw">ORDER BY</span> Amount <span class="kw">DESC</span>;</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

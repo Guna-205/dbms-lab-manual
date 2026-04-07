@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Set 5 — Project Management | DBMS Lab Exam</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="set1.html">Set 1</a></li><li><a href="set2.html">Set 2</a></li><li><a href="set3.html">Set 3</a></li><li><a href="set4.html">Set 4</a></li><li><a href="set5.html" class="active">Set 5</a></li><li><a href="set6.html">Set 6</a></li><li><a href="set7.html">Set 7</a></li><li><a href="csm-b.html">CSM-B</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="set-header"><h2>Set 5 — Project Management</h2><p>EMPLOYEE + PROJECT + WORKS_ON Schema</p></div>
+
+<pre><code><span class="kw">CREATE TABLE</span> <span class="tbl">EMPLOYEE</span>(EmpID <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>, EmpName <span class="fn">VARCHAR2</span>(<span class="num">30</span>), Salary <span class="fn">NUMBER</span>(<span class="num">8</span>,<span class="num">2</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">PROJECT</span>(ProjID <span class="fn">NUMBER</span>(<span class="num">3</span>) <span class="kw">PRIMARY KEY</span>, ProjName <span class="fn">VARCHAR2</span>(<span class="num">30</span>), Budget <span class="fn">NUMBER</span>(<span class="num">10</span>,<span class="num">2</span>));
+<span class="kw">CREATE TABLE</span> <span class="tbl">WORKS_ON</span>(EmpID <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">REFERENCES</span> <span class="tbl">EMPLOYEE</span>(EmpID), ProjID <span class="fn">NUMBER</span>(<span class="num">3</span>) <span class="kw">REFERENCES</span> <span class="tbl">PROJECT</span>(ProjID), Hours <span class="fn">NUMBER</span>(<span class="num">4</span>), <span class="kw">PRIMARY KEY</span>(EmpID,ProjID));
+
+<span class="kw">INSERT INTO</span> <span class="tbl">EMPLOYEE</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'Arun'</span>,<span class="num">40000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">EMPLOYEE</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'Bhanu'</span>,<span class="num">35000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">EMPLOYEE</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'Chitra'</span>,<span class="num">50000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">EMPLOYEE</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'Deepa'</span>,<span class="num">28000</span>);  <span class="cm">-- Not assigned</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">PROJECT</span> <span class="kw">VALUES</span>(<span class="num">101</span>,<span class="str">'Alpha'</span>,<span class="num">500000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">PROJECT</span> <span class="kw">VALUES</span>(<span class="num">102</span>,<span class="str">'Beta'</span>,<span class="num">300000</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">WORKS_ON</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="num">101</span>,<span class="num">120</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">WORKS_ON</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="num">101</span>,<span class="num">80</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">WORKS_ON</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="num">101</span>,<span class="num">60</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">WORKS_ON</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="num">102</span>,<span class="num">40</span>);
+<span class="kw">COMMIT</span>;</code></pre>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">a</span><span class="q-title">Employees working on any project (EXISTS)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> e.EmpID, e.EmpName <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span> e
+<span class="kw">WHERE EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">WORKS_ON</span> w <span class="kw">WHERE</span> w.EmpID<span class="op">=</span>e.EmpID);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">b</span><span class="q-title">Employees NOT assigned (NOT EXISTS)</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> e.EmpID, e.EmpName <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span> e
+<span class="kw">WHERE NOT EXISTS</span> (<span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> <span class="tbl">WORKS_ON</span> w <span class="kw">WHERE</span> w.EmpID<span class="op">=</span>e.EmpID);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">c</span><span class="q-title">Project-wise COUNT</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> p.ProjName, <span class="fn">COUNT</span>(w.EmpID) <span class="kw">AS</span> Emp_Count
+<span class="kw">FROM</span> <span class="tbl">PROJECT</span> p <span class="kw">LEFT JOIN</span> <span class="tbl">WORKS_ON</span> w <span class="kw">ON</span> p.ProjID<span class="op">=</span>w.ProjID
+<span class="kw">GROUP BY</span> p.ProjName;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">d</span><span class="q-title">Projects with > 2 employees</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> p.ProjName, <span class="fn">COUNT</span>(w.EmpID) <span class="kw">AS</span> Cnt
+<span class="kw">FROM</span> <span class="tbl">PROJECT</span> p <span class="kw">JOIN</span> <span class="tbl">WORKS_ON</span> w <span class="kw">ON</span> p.ProjID<span class="op">=</span>w.ProjID
+<span class="kw">GROUP BY</span> p.ProjName <span class="kw">HAVING</span> <span class="fn">COUNT</span>(w.EmpID)<span class="op">></span><span class="num">2</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">e</span><span class="q-title">Uppercase employee names</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">UPPER</span>(EmpName) <span class="kw">AS</span> Upper_Name <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">f</span><span class="q-title">Length of project names</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> ProjName, <span class="fn">LENGTH</span>(ProjName) <span class="kw">AS</span> Len <span class="kw">FROM</span> <span class="tbl">PROJECT</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">g</span><span class="q-title">SYSDATE</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> <span class="fn">SYSDATE</span> <span class="kw">AS</span> Current_Date <span class="kw">FROM</span> <span class="tbl">DUAL</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g2">h</span><span class="q-title">LEFT OUTER JOIN — EmpName, Project, Hours</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> e.EmpName, p.ProjName, w.Hours
+<span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span> e
+<span class="kw">LEFT OUTER JOIN</span> <span class="tbl">WORKS_ON</span> w <span class="kw">ON</span> e.EmpID<span class="op">=</span>w.EmpID
+<span class="kw">LEFT OUTER JOIN</span> <span class="tbl">PROJECT</span> p <span class="kw">ON</span> w.ProjID<span class="op">=</span>p.ProjID;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">PL</span><span class="q-title">PL/SQL — Hours by EmpID & ProjID</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+<span class="kw">DECLARE</span>
+    v_eid <span class="fn">NUMBER</span>:=<span class="op">&</span>emp_id; v_pid <span class="fn">NUMBER</span>:=<span class="op">&</span>proj_id; v_hrs <span class="fn">NUMBER</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> Hours <span class="kw">INTO</span> v_hrs <span class="kw">FROM</span> <span class="tbl">WORKS_ON</span>
+    <span class="kw">WHERE</span> EmpID<span class="op">=</span>v_eid <span class="kw">AND</span> ProjID<span class="op">=</span>v_pid;
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Hours worked: '</span><span class="op">||</span>v_hrs);
+<span class="kw">EXCEPTION</span>
+    <span class="kw">WHEN</span> <span class="fn">NO_DATA_FOUND</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'No assignment found!'</span>);
+    <span class="kw">WHEN OTHERS THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Error: '</span><span class="op">||</span><span class="fn">SQLERRM</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

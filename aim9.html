@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Aim 9 — Cursors | DBMS Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="aim1.html">Aim 1</a></li><li><a href="aim2.html">Aim 2</a></li><li><a href="aim3.html">Aim 3</a></li><li><a href="aim4.html">Aim 4</a></li><li><a href="aim5.html">Aim 5</a></li><li><a href="aim6.html">Aim 6</a></li><li><a href="aim7.html">Aim 7</a></li><li><a href="aim8.html">Aim 8</a></li><li><a href="aim9.html" class="active">Aim 9</a></li><li><a href="aim10.html">Aim 10</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="aim-header g3"><div class="aim-number">Experiment 9</div><h2>Implicit & Explicit Cursors</h2></div>
+
+<div class="note">📌 <strong>Implicit Cursor</strong>: Automatically created for single-row SELECT INTO. <strong>Explicit Cursor</strong>: Declared by programmer for multi-row queries using OPEN, FETCH, CLOSE.</div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q1</span><span class="q-title">Implicit Cursor — Count employees with status 'Clerk'</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    v_count <span class="fn">NUMBER</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">INTO</span> v_count
+    <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>
+    <span class="kw">WHERE</span> status <span class="op">=</span> <span class="str">'Clerk'</span>;
+
+    <span class="kw">IF</span> v_count <span class="op">=</span> <span class="num">0</span> <span class="kw">THEN</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'No record found for Clerk status.'</span>);
+    <span class="kw">ELSE</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Number of Clerks: '</span> <span class="op">||</span> v_count);
+    <span class="kw">END IF</span>;
+
+    <span class="cm">-- Implicit cursor attribute</span>
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Rows processed: '</span> <span class="op">||</span> <span class="fn">SQL%ROWCOUNT</span>);
+<span class="kw">END</span>;
+/</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q2</span><span class="q-title">Explicit Cursor — Calculate tot, avg, classify and UPDATE student</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- Table setup</span>
+<span class="kw">CREATE TABLE</span> <span class="tbl">student</span> (
+    sno  <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>,
+    m1   <span class="fn">NUMBER</span>(<span class="num">3</span>),
+    m2   <span class="fn">NUMBER</span>(<span class="num">3</span>),
+    m3   <span class="fn">NUMBER</span>(<span class="num">3</span>),
+    tot  <span class="fn">NUMBER</span>(<span class="num">5</span>),
+    avg1 <span class="fn">NUMBER</span>(<span class="num">5</span>,<span class="num">2</span>),
+    status <span class="fn">VARCHAR2</span>(<span class="num">20</span>)
+);
+
+<span class="kw">INSERT INTO</span> <span class="tbl">student</span>(sno,m1,m2,m3) <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="num">85</span>,<span class="num">90</span>,<span class="num">78</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">student</span>(sno,m1,m2,m3) <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="num">45</span>,<span class="num">50</span>,<span class="num">30</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">student</span>(sno,m1,m2,m3) <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="num">70</span>,<span class="num">65</span>,<span class="num">72</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">student</span>(sno,m1,m2,m3) <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="num">55</span>,<span class="num">60</span>,<span class="num">58</span>);
+<span class="kw">COMMIT</span>;</code></pre>
+
+<pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    temp <span class="tbl">student</span><span class="op">%ROWTYPE</span>;
+    <span class="kw">CURSOR</span> c1 <span class="kw">IS SELECT</span> sno, m1, m2, m3 <span class="kw">FROM</span> <span class="tbl">student</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">OPEN</span> c1;
+    <span class="kw">LOOP</span>
+        <span class="kw">FETCH</span> c1 <span class="kw">INTO</span> temp.sno, temp.m1, temp.m2, temp.m3;
+        <span class="kw">EXIT WHEN</span> c1<span class="op">%NOTFOUND</span>;
+
+        temp.tot  := temp.m1 <span class="op">+</span> temp.m2 <span class="op">+</span> temp.m3;
+        temp.avg1 := <span class="fn">ROUND</span>(temp.tot <span class="op">/</span> <span class="num">3</span>, <span class="num">2</span>);
+
+        <span class="kw">IF</span> temp.m1 <span class="op"><</span> <span class="num">35</span> <span class="kw">OR</span> temp.m2 <span class="op"><</span> <span class="num">35</span> <span class="kw">OR</span> temp.m3 <span class="op"><</span> <span class="num">35</span> <span class="kw">THEN</span>
+            temp.status := <span class="str">'FAIL'</span>;
+        <span class="kw">ELSIF</span> temp.avg1 <span class="op">>=</span> <span class="num">75</span> <span class="kw">THEN</span>
+            temp.status := <span class="str">'DISTINCTION'</span>;
+        <span class="kw">ELSIF</span> temp.avg1 <span class="op">>=</span> <span class="num">60</span> <span class="kw">THEN</span>
+            temp.status := <span class="str">'FIRST CLASS'</span>;
+        <span class="kw">ELSIF</span> temp.avg1 <span class="op">>=</span> <span class="num">50</span> <span class="kw">THEN</span>
+            temp.status := <span class="str">'SECOND CLASS'</span>;
+        <span class="kw">ELSE</span>
+            temp.status := <span class="str">'THIRD CLASS'</span>;
+        <span class="kw">END IF</span>;
+
+        <span class="kw">UPDATE</span> <span class="tbl">student</span>
+        <span class="kw">SET</span> tot <span class="op">=</span> temp.tot, avg1 <span class="op">=</span> temp.avg1, status <span class="op">=</span> temp.status
+        <span class="kw">WHERE</span> sno <span class="op">=</span> temp.sno;
+
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Sno: '</span> <span class="op">||</span> temp.sno <span class="op">||</span>
+            <span class="str">' | Tot: '</span> <span class="op">||</span> temp.tot <span class="op">||</span>
+            <span class="str">' | Avg: '</span> <span class="op">||</span> temp.avg1 <span class="op">||</span>
+            <span class="str">' | '</span> <span class="op">||</span> temp.status);
+    <span class="kw">END LOOP</span>;
+    <span class="kw">CLOSE</span> c1;
+    <span class="kw">COMMIT</span>;
+<span class="kw">END</span>;
+/</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q3</span><span class="q-title">Cursor FOR loop — simplified iteration</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">BEGIN</span>
+    <span class="kw">FOR</span> rec <span class="kw">IN</span> (<span class="kw">SELECT</span> sno, m1, m2, m3, tot, avg1, status <span class="kw">FROM</span> <span class="tbl">student</span>) <span class="kw">LOOP</span>
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(
+            <span class="str">'Sno='</span> <span class="op">||</span> rec.sno <span class="op">||</span>
+            <span class="str">' M1='</span> <span class="op">||</span> rec.m1 <span class="op">||</span>
+            <span class="str">' M2='</span> <span class="op">||</span> rec.m2 <span class="op">||</span>
+            <span class="str">' M3='</span> <span class="op">||</span> rec.m3 <span class="op">||</span>
+            <span class="str">' Tot='</span> <span class="op">||</span> rec.tot <span class="op">||</span>
+            <span class="str">' Status='</span> <span class="op">||</span> rec.status
+        );
+    <span class="kw">END LOOP</span>;
+<span class="kw">END</span>;
+/</code></pre>
+<div class="note">💡 <strong>Cursor FOR loop</strong> automatically handles OPEN, FETCH, CLOSE and loop variable declaration.</div></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge g3">Q4</span><span class="q-title">%NOTFOUND attribute to EXIT loop</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SET SERVEROUTPUT ON</span>;
+
+<span class="kw">DECLARE</span>
+    <span class="kw">CURSOR</span> c_emp <span class="kw">IS SELECT</span> EmpID, EmpName, Salary <span class="kw">FROM</span> <span class="tbl">EMPLOYEE</span>;
+    v_id   <span class="tbl">EMPLOYEE</span>.EmpID<span class="op">%TYPE</span>;
+    v_name <span class="tbl">EMPLOYEE</span>.EmpName<span class="op">%TYPE</span>;
+    v_sal  <span class="tbl">EMPLOYEE</span>.Salary<span class="op">%TYPE</span>;
+<span class="kw">BEGIN</span>
+    <span class="kw">OPEN</span> c_emp;
+    <span class="kw">LOOP</span>
+        <span class="kw">FETCH</span> c_emp <span class="kw">INTO</span> v_id, v_name, v_sal;
+
+        <span class="cm">-- EXIT when no more rows</span>
+        <span class="kw">EXIT WHEN</span> c_emp<span class="op">%NOTFOUND</span>;
+
+        <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(v_id <span class="op">||</span> <span class="str">' | '</span> <span class="op">||</span>
+            <span class="fn">RPAD</span>(v_name, <span class="num">15</span>) <span class="op">||</span> <span class="str">' | ₹'</span> <span class="op">||</span> v_sal);
+    <span class="kw">END LOOP</span>;
+
+    <span class="fn">DBMS_OUTPUT.PUT_LINE</span>(<span class="str">'Total rows fetched: '</span> <span class="op">||</span> c_emp<span class="op">%ROWCOUNT</span>);
+    <span class="kw">CLOSE</span> c_emp;
+<span class="kw">END</span>;
+/</code></pre>
+<div class="note">📌 <strong>%NOTFOUND</strong> = TRUE when the last FETCH returned no row. <strong>%ROWCOUNT</strong> = total rows fetched so far.</div></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>

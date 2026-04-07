@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Set 3 — Smart Attendance System | DBMS Lab Exam</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar"><a href="index.html" class="nav-brand">DBMS Lab Manual</a><ul class="nav-links"><li><a href="set1.html">Set 1</a></li><li><a href="set2.html">Set 2</a></li><li><a href="set3.html" class="active">Set 3</a></li><li><a href="set4.html">Set 4</a></li><li><a href="set5.html">Set 5</a></li><li><a href="set6.html">Set 6</a></li><li><a href="set7.html">Set 7</a></li><li><a href="csm-b.html">CSM-B</a></li></ul></nav>
+<div class="progress-bar"><div class="progress-fill" id="pf"></div></div>
+<div class="container">
+<div class="set-header"><h2>Set 3 — Smart Attendance & Internal Marks</h2><p>Automated Internal Marks Based on Attendance</p></div>
+
+<div class="q-card open"><div class="q-head" onclick="toggle(this)"><span class="q-badge">a</span><span class="q-title">Create all tables with PK, FK and CHECK constraints</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">CREATE TABLE</span> <span class="tbl">STUDENT</span> (
+    sid       <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">PRIMARY KEY</span>,
+    sname     <span class="fn">VARCHAR2</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    dept      <span class="fn">VARCHAR2</span>(<span class="num">20</span>),
+    join_date <span class="fn">DATE</span>
+);
+<span class="kw">CREATE TABLE</span> <span class="tbl">COURSE</span> (
+    cid     <span class="fn">VARCHAR2</span>(<span class="num">10</span>) <span class="kw">PRIMARY KEY</span>,
+    cname   <span class="fn">VARCHAR2</span>(<span class="num">30</span>) <span class="kw">NOT NULL</span>,
+    credits <span class="fn">NUMBER</span>(<span class="num">1</span>) <span class="kw">CHECK</span>(credits <span class="kw">BETWEEN</span> <span class="num">1</span> <span class="kw">AND</span> <span class="num">5</span>)
+);
+<span class="kw">CREATE TABLE</span> <span class="tbl">ATTENDANCE</span> (
+    sid      <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">REFERENCES</span> <span class="tbl">STUDENT</span>(sid),
+    cid      <span class="fn">VARCHAR2</span>(<span class="num">10</span>) <span class="kw">REFERENCES</span> <span class="tbl">COURSE</span>(cid),
+    att_date <span class="fn">DATE</span> <span class="kw">NOT NULL</span>,
+    status   <span class="fn">VARCHAR2</span>(<span class="num">1</span>) <span class="kw">CHECK</span>(status <span class="kw">IN</span>(<span class="str">'P'</span>,<span class="str">'A'</span>))
+);
+<span class="kw">CREATE TABLE</span> <span class="tbl">INTERNALS</span> (
+    sid            <span class="fn">NUMBER</span>(<span class="num">4</span>) <span class="kw">REFERENCES</span> <span class="tbl">STUDENT</span>(sid),
+    cid            <span class="fn">VARCHAR2</span>(<span class="num">10</span>) <span class="kw">REFERENCES</span> <span class="tbl">COURSE</span>(cid),
+    attendance_pct <span class="fn">NUMBER</span>(<span class="num">5</span>,<span class="num">2</span>),
+    internal_marks <span class="fn">NUMBER</span>(<span class="num">2</span>),
+    <span class="kw">PRIMARY KEY</span>(sid, cid)
+);</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">b</span><span class="q-title">Insert 10 students, 5 courses, 20+ attendance records</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- Students</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'Arun'</span>,<span class="str">'CSE'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'Bhanu'</span>,<span class="str">'CSE'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'Chitra'</span>,<span class="str">'ECE'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'Deepa'</span>,<span class="str">'IT'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">5</span>,<span class="str">'Esha'</span>,<span class="str">'CSE'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">6</span>,<span class="str">'Farhan'</span>,<span class="str">'ECE'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">7</span>,<span class="str">'Gita'</span>,<span class="str">'CSE'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">8</span>,<span class="str">'Hari'</span>,<span class="str">'IT'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">9</span>,<span class="str">'Isha'</span>,<span class="str">'CSE'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+<span class="kw">INSERT INTO</span> <span class="tbl">STUDENT</span> <span class="kw">VALUES</span>(<span class="num">10</span>,<span class="str">'Jay'</span>,<span class="str">'ECE'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-JUL-2024'</span>,<span class="str">'DD-MON-YYYY'</span>));
+
+<span class="cm">-- Courses</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">COURSE</span> <span class="kw">VALUES</span>(<span class="str">'CS101'</span>,<span class="str">'DBMS'</span>,<span class="num">4</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">COURSE</span> <span class="kw">VALUES</span>(<span class="str">'CS102'</span>,<span class="str">'OS'</span>,<span class="num">3</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">COURSE</span> <span class="kw">VALUES</span>(<span class="str">'EC201'</span>,<span class="str">'Signals'</span>,<span class="num">4</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">COURSE</span> <span class="kw">VALUES</span>(<span class="str">'IT301'</span>,<span class="str">'Networks'</span>,<span class="num">3</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">COURSE</span> <span class="kw">VALUES</span>(<span class="str">'MA101'</span>,<span class="str">'Maths'</span>,<span class="num">4</span>);
+
+<span class="cm">-- Attendance (20+ records: P=Present, A=Absent)</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'02-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'03-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'04-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'A'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">1</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'05-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'02-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'A'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'03-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'A'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'04-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">2</span>,<span class="str">'CS101'</span>,<span class="fn">TO_DATE</span>(<span class="str">'05-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'EC201'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'EC201'</span>,<span class="fn">TO_DATE</span>(<span class="str">'02-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'EC201'</span>,<span class="fn">TO_DATE</span>(<span class="str">'03-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'EC201'</span>,<span class="fn">TO_DATE</span>(<span class="str">'04-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">3</span>,<span class="str">'EC201'</span>,<span class="fn">TO_DATE</span>(<span class="str">'05-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'IT301'</span>,<span class="fn">TO_DATE</span>(<span class="str">'01-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'A'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'IT301'</span>,<span class="fn">TO_DATE</span>(<span class="str">'02-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'A'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'IT301'</span>,<span class="fn">TO_DATE</span>(<span class="str">'03-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'P'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'IT301'</span>,<span class="fn">TO_DATE</span>(<span class="str">'04-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'A'</span>);
+<span class="kw">INSERT INTO</span> <span class="tbl">ATTENDANCE</span> <span class="kw">VALUES</span>(<span class="num">4</span>,<span class="str">'IT301'</span>,<span class="fn">TO_DATE</span>(<span class="str">'05-AUG-2024'</span>,<span class="str">'DD-MON-YYYY'</span>),<span class="str">'A'</span>);
+<span class="kw">COMMIT</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">c</span><span class="q-title">Calculate attendance percentage per student per course</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">SELECT</span> sid, cid,
+    <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> total_classes,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status<span class="op">=</span><span class="str">'P'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="kw">AS</span> present,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status<span class="op">=</span><span class="str">'P'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="op">*</span> <span class="num">100.0</span> <span class="op">/</span> <span class="fn">COUNT</span>(<span class="op">*</span>), <span class="num">2</span>) <span class="kw">AS</span> att_pct
+<span class="kw">FROM</span> <span class="tbl">ATTENDANCE</span>
+<span class="kw">GROUP BY</span> sid, cid
+<span class="kw">ORDER BY</span> sid;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">d</span><span class="q-title">Generate internal marks using attendance rules</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="cm">-- Insert calculated attendance & marks into INTERNALS</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">INTERNALS</span> (sid, cid, attendance_pct, internal_marks)
+<span class="kw">SELECT</span> sid, cid,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status<span class="op">=</span><span class="str">'P'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>) <span class="op">*</span> <span class="num">100.0</span> <span class="op">/</span> <span class="fn">COUNT</span>(<span class="op">*</span>), <span class="num">2</span>),
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status<span class="op">=</span><span class="str">'P'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)<span class="op">*</span><span class="num">100.0</span><span class="op">/</span><span class="fn">COUNT</span>(<span class="op">*</span>),<span class="num">2</span>) <span class="op">>=</span> <span class="num">90</span> <span class="kw">THEN</span> <span class="num">10</span>
+        <span class="kw">WHEN</span> <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status<span class="op">=</span><span class="str">'P'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)<span class="op">*</span><span class="num">100.0</span><span class="op">/</span><span class="fn">COUNT</span>(<span class="op">*</span>),<span class="num">2</span>) <span class="op">>=</span> <span class="num">75</span> <span class="kw">THEN</span> <span class="num">8</span>
+        <span class="kw">WHEN</span> <span class="fn">ROUND</span>(<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> status<span class="op">=</span><span class="str">'P'</span> <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span>)<span class="op">*</span><span class="num">100.0</span><span class="op">/</span><span class="fn">COUNT</span>(<span class="op">*</span>),<span class="num">2</span>) <span class="op">>=</span> <span class="num">60</span> <span class="kw">THEN</span> <span class="num">6</span>
+        <span class="kw">ELSE</span> <span class="num">0</span>
+    <span class="kw">END</span>
+<span class="kw">FROM</span> <span class="tbl">ATTENDANCE</span>
+<span class="kw">GROUP BY</span> sid, cid;
+<span class="kw">COMMIT</span>;</code></pre></div></div>
+
+<div class="q-card"><div class="q-head" onclick="toggle(this)"><span class="q-badge">e</span><span class="q-title">VIEW — student name, course, attendance % and internal marks</span><span class="q-toggle">▾</span></div>
+<div class="q-body"><pre><code><span class="kw">CREATE OR REPLACE VIEW</span> <span class="tbl">student_internals_view</span> <span class="kw">AS</span>
+<span class="kw">SELECT</span> s.sname <span class="kw">AS</span> <span class="str">"Student"</span>,
+       c.cname <span class="kw">AS</span> <span class="str">"Course"</span>,
+       i.attendance_pct <span class="kw">AS</span> <span class="str">"Attendance%"</span>,
+       i.internal_marks <span class="kw">AS</span> <span class="str">"Internal_Marks"</span>
+<span class="kw">FROM</span> <span class="tbl">INTERNALS</span> i
+<span class="kw">JOIN</span> <span class="tbl">STUDENT</span> s <span class="kw">ON</span> i.sid<span class="op">=</span>s.sid
+<span class="kw">JOIN</span> <span class="tbl">COURSE</span> c <span class="kw">ON</span> i.cid<span class="op">=</span>c.cid;
+
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tbl">student_internals_view</span>;</code></pre></div></div>
+</div>
+<button class="btt" id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+<script>function toggle(el){el.parentElement.classList.toggle('open')}window.addEventListener('scroll',()=>{const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;document.getElementById('pf').style.width=(s/h*100)+'%';document.getElementById('btt').style.display=s>300?'flex':'none'});</script>
+</body></html>
